@@ -15,12 +15,12 @@ This is a mobile-first visual reasoning game and a **schematic 3D brain exhibit*
 
 ## How to try
 
-1. Extract the ZIP, leaving `assets/`, `index.html`, `game.js`, `brain3d.js`, `styles.css`, `cardboard.html`, and `cardboard.js` together.
+1. Extract the ZIP into one folder, keeping all image files alongside `index.html`, `game.js`, `brain3d.js`, `styles.css`, `cardboard.html`, and `cardboard.js` together.
 2. For easiest desktop testing, host the folder with `python -m http.server 8000` and open `http://localhost:8000` in Chrome or Edge. Open `index.html` for the illustrated game; `cardboard.html` opens the headset mode.
 3. **For phones:** Publish through GitHub Pages (Settings → Pages → deploy `main` root). Open the **HTTPS** public address on your phone, and enter **Phone VR Mode**. A secure HTTPS page is recommended for mobile sensor permissions.
 4. Rotate the phone to landscape, accept motion-sensor permission if prompted, and place it in low-cost two-lens phone VR glasses. Hold your gaze over an answer card to select it. Remain stationary. If tracking fails, open the touchscreen version.
 
-Three.js (`https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js`) is loaded over the internet on the 3D pages; the static image assets are bundled. **No expensive headset is required**, but actual mobile browser/gyroscope support must be checked on the intended phone.
+Three.js (`https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js`) is loaded over the internet on the 3D pages; the static image assets are included in the main folder. **No expensive headset is required**, but actual mobile browser/gyroscope support must be checked on the intended phone.
 
 ## Scientific accuracy
 
