@@ -1,6 +1,6 @@
 let createBrainStage=null;
 import('./brain3d.js').then(m=>{createBrainStage=m.createBrainStage;if(stage==='welcome'&&!heroStage)mountHero();if(stage==='explorer'&&!brainStage)mountExplorer();}).catch(()=>{document.querySelector('#heroBrain')?.classList.add('brain-offline');document.querySelector('#brainViewport')?.classList.add('brain-offline');});
-const $=x=>document.getElementById(x);const img=x=>`assets/${x}.webp`;
+const $=x=>document.getElementById(x);const img=x=>`${x}.webp`;
 const questions=[
 {type:'semantic',title:'Which object opens a locked door?',desc:'Select the object based on its everyday function.',pair:['door'],opts:[['key','Key'],['cap','Bottle cap'],['flashlight','Flashlight'],['lock','Padlock']],a:0,why:'A key is used to open or operate a compatible lock.'},
 {type:'analogy',title:'KEY : LOCK :: PASSWORD : ?',desc:'Look for a relationship that transfers across contexts.',pair:['key','lock','laptop'],opts:[['phone_account','Digital account'],['keyboard','Keyboard'],['paper','Paper'],['door','Door']],a:0,why:'A key gives access through a lock; a password gives access to a digital account.'},
