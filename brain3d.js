@@ -1,9 +1,10 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/GLTFLoader.js';
 
 // Procedurally folded brain sculpture: demonstrative anatomy, NOT a subject-derived brain mesh.
 // The two markers are schematic; the accompanying Mango figure contains the measured fMRI voxels.
 export {THREE};
-export function createBrain(options={}){
+function createFallbackBrain(options={}){
  const group=new THREE.Group(); const foldsMat=new THREE.MeshPhysicalMaterial({color:0xa7a1e8,metalness:.08,roughness:.48,clearcoat:.57,clearcoatRoughness:.28,side:THREE.FrontSide});
  const cereMat=new THREE.MeshStandardMaterial({color:0x718bc2,roughness:.5,metalness:.16});
  const stemMat=new THREE.MeshStandardMaterial({color:0x9387bc,metalness:.06,roughness:.54});
@@ -73,14 +74,103 @@ export function createBrain(options={}){
  group.userData.animate=(ms)=>markers.forEach((m,i)=>{const v=1+.13*Math.sin(ms*.003+i*2);m.ring.scale.setScalar(v);m.ring2.scale.setScalar(1.05+.12*Math.sin(ms*.002+i));});
  return group;
 }
+
+/* MRI-derived FreeSurfer fsaverage model: tkrRAS, not a registered MNI statistical map.
+ * Geometry source: takuhironishimura/Brain_Model (pinned revision).
+ * FreeSurfer attribution and terms: see BRAIN_MODEL_LICENSE.md.
+ * Only the exterior anatomy is shown; internal structures would obscure the cortex.
+ */
+const MODEL_URLS = [
+  'https://cdn.jsdelivr.net/gh/takuhironishimura/Brain_Model@1e30bf3beba09a4672913991dab612b3090d0bf2/brain.glb',
+  'https://raw.githubusercontent.com/takuhironishimura/Brain_Model/1e30bf3beba09a4672913991dab612b3090d0bf2/brain.glb'
+];
+const exterior = /^(Cortex_[LR]|Cerebellum_[LR]|BrainStem)$/;
+let anatomyPromise;
+function loadAnatomy(){
+ if(anatomyPromise)return anatomyPromise;
+ anatomyPromise=(async()=>{
+   const loader=new GLTFLoader();
+   let lastError;
+   for(const url of MODEL_URLS){
+     try{
+       const gltf=await loader.loadAsync(url);
+       const model=gltf.scene;
+       const keep=[];
+       model.traverse(o=>{
+         if(!o.isMesh)return;
+         let name=o.name;
+         for(let p=o; p && p!==model; p=p.parent)if(exterior.test(p.name)){name=p.name;break;}
+         o.visible=exterior.test(name);
+         if(!o.visible)return;
+         keep.push(o);
+         o.material=new THREE.MeshStandardMaterial({
+           color:name.startsWith('Cortex')?0xc8a29a:name.startsWith('Cerebellum')?0xb58c80:0xd2b3a1,
+           roughness:.82,metalness:0,side:THREE.DoubleSide
+         });
+       });
+       if(keep.length!==5)throw new Error('Unexpected exterior anatomy mesh count: '+keep.length);
+       // Convert native FreeSurfer RAS (X=right, Y=anterior, Z=superior)
+       // to Three.js Y-up: posterior faces +Z. Preserve proportions.
+       const oriented=new THREE.Group();
+       model.rotation.x=-Math.PI/2;oriented.add(model);oriented.updateMatrixWorld(true);
+       const bounds=new THREE.Box3();
+       for(const mesh of keep){mesh.geometry.computeBoundingBox();bounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld));}
+       const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+       const scale=2.48/Math.max(size.x,size.y,size.z);
+       const normalized=new THREE.Group();
+       oriented.scale.setScalar(scale);oriented.position.copy(center).multiplyScalar(-scale);
+       normalized.add(oriented);
+       normalized.userData.anatomySource='FreeSurfer fsaverage MRI-derived surface';
+       return normalized;
+     }catch(e){lastError=e;}
+   }
+   throw lastError||new Error('No anatomy asset could be loaded');
+ })().catch(e=>{anatomyPromise=null;throw e;});
+ return anatomyPromise;
+}
+export function createBrain(options={}){
+ // Existing sculpture serves only as an immediate loading/error fallback.
+ const group=createFallbackBrain(options);
+ const markers=group.userData.markers;
+ const markerSet=new Set(markers.map(m=>m.g));
+ const fallback=group.children.filter(child=>!markerSet.has(child));
+ group.userData.modelStatus='loading';
+ const done=loadAnatomy().then(template=>{
+   if(group.userData.disposed)return;
+   const geometries=new Set(),materials=new Set();
+   for(const child of fallback){
+     child.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material);});
+     group.remove(child);
+   }
+   geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
+   group.add(template.clone(true));
+   // These are illustrative posterior pointers, not a tkrRAS-to-MNI registration.
+   markers[0].g.position.set(.055,.46,.84);
+   markers[1].g.position.set(.51,.15,.69);
+   for(const marker of markers){
+     marker.g.traverse(o=>{
+       if(o.isPointLight)o.visible=false;
+       if(o.isMesh){o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=10;}
+     });
+   }
+   group.userData.modelStatus='ready';
+ }).catch(e=>{
+   group.userData.modelStatus='fallback';
+   console.warn('NeuroQuest: MRI anatomy unavailable; schematic fallback retained.',e);
+ });
+ group.userData.modelReady=done;
+ return group;
+}
+
 export function createBrainStage(el,{stereo=false,interactive=true,initialYaw=.55}={}){
  const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(40,1,.1,50);camera.position.set(0,.18,5.6);
- const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.45;el.appendChild(renderer.domElement);
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;el.appendChild(renderer.domElement);
  const brain=createBrain();scene.add(brain);brain.rotation.y=initialYaw;
- scene.add(new THREE.HemisphereLight(0xcee9ff,0x2c195f,2.4));
- const a=new THREE.DirectionalLight(0xece0ff,2.3);a.position.set(-2,3,5);scene.add(a);
- const b=new THREE.DirectionalLight(0x4ddcff,2.4);b.position.set(3,0,-3);scene.add(b);
- const c=new THREE.DirectionalLight(0xff8f53,1.3);c.position.set(0,-3,-1);scene.add(c);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x6a5b55,1.65));
+ const a=new THREE.DirectionalLight(0xfff1e8,2.15);a.position.set(-2,3,5);scene.add(a);
+ const b=new THREE.DirectionalLight(0xd6e6ff,1.0);b.position.set(3,0,-3);scene.add(b);
+ const c=new THREE.DirectionalLight(0xffddc9,.45);c.position.set(0,-3,-1);scene.add(c);
+ const status=document.createElement('div');status.setAttribute('role','status');status.style.cssText='position:absolute;bottom:10px;left:0;right:0;text-align:center;font:11px system-ui;color:#d7e6ee;pointer-events:none';status.textContent='Loading anatomical brain…';el.appendChild(status);brain.userData.modelReady.then(()=>{if(brain.userData.disposed)return;status.textContent=brain.userData.modelStatus==='ready'?'':'Anatomical model unavailable · schematic preview';});
  let disposed=false,drag=false,px=0,py=0,targetYaw=initialYaw,targetPitch=0,zoom=5.6,last=0,auto=true;
  function resize(){const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  const ro=new ResizeObserver(resize);ro.observe(el);resize();
@@ -90,5 +180,5 @@ export function createBrainStage(el,{stereo=false,interactive=true,initialYaw=.5
  if(interactive){renderer.domElement.addEventListener('pointerdown',start);renderer.domElement.addEventListener('pointermove',move);renderer.domElement.addEventListener('pointerup',end);renderer.domElement.addEventListener('pointercancel',end);renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(3.4,Math.min(8.1,zoom+e.deltaY*.006));},{passive:false});}
  let raf;function frame(t){if(disposed)return;raf=requestAnimationFrame(frame);if(auto)targetYaw+=.003;brain.rotation.y+=(targetYaw-brain.rotation.y)*.09;brain.rotation.x+=(targetPitch-brain.rotation.x)*.11;camera.position.z+=(zoom-camera.position.z)*.09;brain.userData.animate(t);renderer.render(scene,camera);}
  raf=requestAnimationFrame(frame);
- return {brain,scene,camera,renderer,reset(){auto=true;targetYaw=.45;targetPitch=0;zoom=5.6;},zoomIn(){zoom=Math.max(3.4,zoom-.7);auto=false;},zoomOut(){zoom=Math.min(8.1,zoom+.7);auto=false;},select(index){brain.userData.markers.forEach((m,i)=>m.g.scale.setScalar(i===index?1.5:.85));},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();renderer.dispose();renderer.domElement.remove()}};
+ return {brain,scene,camera,renderer,reset(){auto=true;targetYaw=.45;targetPitch=0;zoom=5.6;},zoomIn(){zoom=Math.max(3.4,zoom-.7);auto=false;},zoomOut(){zoom=Math.min(8.1,zoom+.7);auto=false;},select(index){brain.userData.markers.forEach((m,i)=>m.g.scale.setScalar(i===index?1.5:.85));},dispose(){disposed=true;brain.userData.disposed=true;cancelAnimationFrame(raf);ro.disconnect();renderer.dispose();renderer.domElement.remove();status.remove()}};
 }

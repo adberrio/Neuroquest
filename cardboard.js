@@ -1,9 +1,9 @@
-import {THREE,createBrain} from './brain3d.js';
+import {THREE,createBrain} from './brain3d.js?v=4';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x09192e);scene.fog=new THREE.Fog(0x09192e,8,23);
 const camera=new THREE.PerspectiveCamera(65,1,.1,40);camera.position.set(0,0,0);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.4;$('scene').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xddf0ff,0x35316a,2.3));const dl=new THREE.DirectionalLight(0xf7e3ff,2);dl.position.set(-3,3,2);scene.add(dl);const dl2=new THREE.DirectionalLight(0x32aaff,2.3);dl2.position.set(3,0,-2);scene.add(dl2);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;$('scene').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x6a5b55,1.7));const dl=new THREE.DirectionalLight(0xfff0e5,2.1);dl.position.set(-3,3,2);scene.add(dl);const dl2=new THREE.DirectionalLight(0xd6e6ff,1.1);dl2.position.set(3,0,-2);scene.add(dl2);
 let isStereo=false,isRunning=false,gyroOn=false,haveOrientation=false,lastQuat=null,baseQuat=null,drag=false,dragX=0,dragY=0,yaw=0,pitch=0,lockTarget=null,hoverStart=0,lastClick=0,mission=0,points=0,stage='challenge';
 const stereo=new THREE.StereoCamera();stereo.eyeSep=.063;const raycaster=new THREE.Raycaster(),clickables=[],center=new THREE.Vector2(0,0),drawables=[];
 const makeText=(t,{width=1024,height=256,size=66,fg='#ecf9ff',bg=null,bold=true}={})=>{let c=document.createElement('canvas');c.width=width;c.height=height;let x=c.getContext('2d');if(bg){x.fillStyle=bg;x.fillRect(0,0,width,height)}x.textAlign='center';x.textBaseline='middle';x.fillStyle=fg;x.font=`${bold?'800':'500'} ${size}px system-ui, Arial`;let arr=Array.isArray(t)?t:[t];arr.forEach((str,i)=>x.fillText(str,width/2,height/2+(i-(arr.length-1)/2)*size*1.24,width-24));let tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex};

@@ -1,5 +1,5 @@
 let createBrainStage=null;
-import('./brain3d.js').then(m=>{createBrainStage=m.createBrainStage;if(stage==='welcome'&&!heroStage)mountHero();if(stage==='explorer'&&!brainStage)mountExplorer();}).catch(()=>{document.querySelector('#heroBrain')?.classList.add('brain-offline');document.querySelector('#brainViewport')?.classList.add('brain-offline');});
+import('./brain3d.js?v=4').then(m=>{createBrainStage=m.createBrainStage;if(stage==='welcome'&&!heroStage)mountHero();if(stage==='explorer'&&!brainStage)mountExplorer();}).catch(()=>{document.querySelector('#heroBrain')?.classList.add('brain-offline');document.querySelector('#brainViewport')?.classList.add('brain-offline');});
 const $=x=>document.getElementById(x);const img=x=>(window.NQ_IMAGES&&window.NQ_IMAGES[x])||`https://raw.githubusercontent.com/adberrio/Neuroquest/main/${encodeURIComponent(x)}.webp`;
 document.documentElement.style.setProperty('--nq-mango-background',`url("${img('mango_fwe')}")`);
 document.querySelectorAll('img[src$=".webp"]').forEach(el=>{const name=el.getAttribute('src').split('/').pop().replace(/\.webp$/,'');el.src=img(name);});
