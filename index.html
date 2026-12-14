@@ -1,8 +1,178 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071522"><title>NEUROQUEST | The Analogy Challenge</title><meta name="description" content="Solve visual analogies, see response-time charts, and explore a 3D brain with published group fMRI results."><link rel="stylesheet" href="styles.css"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js"}}</script></head>
-<body><div class="vignette"></div><header class="topbar"><div class="brand"><div class="brand-icon">◈</div><div><strong>NEURO<span>QUEST</span></strong><small>THE ANALOGY CHALLENGE</small></div></div><div class="header-right"><span class="tag">TMU × GIMBC</span><span class="tag ghost">SCIENCE ARCADE 2026</span></div></header>
-<main><section id="welcome" class="welcome scene active"><div class="hero-art"><div class="halo outer"></div><div class="halo inner"></div><div id="heroBrain" class="hero-brain"></div><div class="art-label">A WORLD OF RELATIONSHIPS</div></div><div class="hero-copy"><div class="eyebrow">NEUROSCIENCE × GAME DESIGN</div><h1>THINK IN<br><em>RELATIONSHIPS.</em></h1><p>Eight visual challenges. Two ways to think. One immersive brain vault waiting to be unlocked.</p><button class="primary big" id="startGame">START MISSION <span>↗</span></button><div class="hero-actions"><button id="introBrain" class="mini-link">EXPLORE 3D BRAIN</button><a class="mini-link" href="cardboard.html">PHONE VR MODE</a></div><div class="tiny-note">Interactive educational game—not a cognitive diagnostic tool or a live brain scan.</div></div></section>
-<section id="mission" class="scene game"><div class="game-top"><button id="gameHome" class="back">← EXIT</button><div class="mission-track"><div id="stageLabel" class="eyebrow">MISSION 01 / 08</div><div class="track"><div id="trackFill"></div></div></div><div class="scoretop">★ <span id="liveScore">000</span> PTS</div></div>
-<div class="question-wrap"><div class="quiz-level"><span id="questionType" class="chip">ANALOGY</span><span id="questionClock">0.0s</span></div><h2 id="questionText">KEY : LOCK :: PASSWORD : ?</h2><p id="questionHint">Choose the matching relationship.</p><div id="analogyPair" class="analogy-pair"></div><div id="quizCards" class="quiz-cards"></div><div id="feedback" class="feedback" hidden></div><div class="game-foot"><div id="combo" class="combo">STREAK × 0</div><button class="primary" id="nextQuestion" hidden>NEXT CHALLENGE →</button></div></div></section>
-<section id="finish" class="scene results"><div class="eyebrow">MISSION COMPLETE</div><h2>YOU UNLOCKED THE <em>BRAIN VAULT.</em></h2><p class="muted">Your choices and response times are shown below. The following brain results come from a separate published fMRI dataset.</p><div class="stat-tiles"><div><small>ACCURACY</small><strong id="resultAccuracy">—</strong></div><div><small>MEDIAN RESPONSE</small><strong id="resultTime">—</strong></div><div><small>TOTAL POINTS</small><strong id="resultPoints">—</strong></div></div><div class="chart-container"><h3>RESPONSE TIME BY TRIAL</h3><canvas id="resultsChart" width="900" height="320"></canvas><div class="legend"><span><i class="teal"></i> Semantic</span><span><i class="gold"></i> Analogy</span></div></div><div class="finish-btns"><button id="unlockBrain" class="primary big">ENTER THE BRAIN VAULT →</button><button id="replay" class="secondary">PLAY AGAIN</button><button id="downloadCSV" class="secondary">SAVE RESULTS CSV</button></div></section>
-<section id="explorer" class="scene explorer"><div class="explore-head"><button id="exploreBack" class="back">← BACK</button><div><div class="eyebrow">NEURAL VAULT // GROUP-LEVEL FMRI</div><h2>THE <em>3D BRAIN</em> EXPLORER</h2></div><span class="tag small-tag">REAL STATS · SCHEMATIC 3D</span></div><div class="brain-layout"><div class="brain-display"><div class="brain-glow"></div><div id="brainViewport" class="brain-viewport"></div><div class="view-controls"><button id="rotateReset" aria-label="Reset rotation">⟳ RESET</button><button id="zoomPlus" aria-label="Zoom in">+ ZOOM</button><button id="zoomMinus" aria-label="Zoom out">− ZOOM</button></div><div class="rotate-help">DRAG TO ROTATE · SCROLL OR BUTTONS TO ZOOM</div></div><div class="brain-sidebar"><div class="switch-title">SELECT A MEASURED PEAK</div><button id="peak1" class="peak-choice selected"><span class="dot gold"></span><span><b>01 · PRECUNEUS</b><small>MNI (2, −66, 50)</small></span><strong>7.47</strong></button><button id="peak2" class="peak-choice"><span class="dot teal"></span><span><b>02 · WHITE MATTER LABEL</b><small>MNI (38, −66, 36)</small></span><strong>6.86</strong></button><div class="readout"><small id="peakLabel">NEUROMORPHOMETRICS ATLAS</small><h3 id="peakName">Right precuneus</h3><div class="statrow"><span id="peakCoord">(2, −66, 50)</span><span id="peakT">T(29) = 7.47</span><span id="peakP">pFWE = .003</span><span id="peakK">k = 5</span></div><p id="peakDescription"></p></div><div class="sci-notice"><b>SCIENTIFIC NOTE</b><p>The reference brain uses MRI-derived FreeSurfer fsaverage anatomy when available, not a reconstructed participant brain or a voxel-accurate statistical surface. The pulsing markers are schematic, not registered to the reference mesh; the inset below is your actual FWE-corrected Mango figure. Playing the game does not measure brain activation.</p><p><a href="https://github.com/adberrio/Neuroquest/blob/main/BRAIN_MODEL_LICENSE.md" target="_blank" rel="noopener noreferrer">Anatomical model source &amp; license</a></p></div></div></div><div class="evidence"><div class="evidence-picture"><img src="mango_fwe.webp" alt="Real three-view Mango image for the corrected Analogy greater than Semantic group contrast"></div><div class="evidence-copy"><div class="eyebrow">THE ACTUAL RESULT</div><h3>Analogy &gt; Semantic</h3><p>30 of the original 95 participants · second-level one-sample t-test in SPM25 · whole-brain voxel-level FWE p &lt; .05, k = 0.</p><p>Only two tiny clusters (5 and 1 voxel) survived correction. The diagram above does not depict the true cluster volumes or establish a cognitive function for the white-matter-labeled peak.</p><a href="https://github.com/adberrio/analogical-reasoning-fmri-replication" target="_blank" rel="noopener noreferrer">VIEW ANALYSIS CODE ↗</a></div></div><div class="explore-next"><a class="primary" href="cardboard.html">ENTER PHONE VR MODE →</a><button id="returnWelcome" class="secondary">RETURN HOME</button></div></section>
-</main><footer><div class="foot-brand">NEURO<span>QUEST</span> · An interactive educational companion by Alexander Berrio · Taipei Medical University</div><div><a href="https://doi.org/10.1111/desc.12531" target="_blank" rel="noopener noreferrer">Whitaker et al. (2018)</a> · <a href="https://github.com/KirstieJane/NORA_WhitakerVendetti_DevSci2017" target="_blank" rel="noopener noreferrer">Original dataset</a></div></footer><script src="images_part1.js?v=3"></script><script src="images_part2.js?v=3"></script><script src="images_part3.js?v=3"></script><script src="images_part4.js?v=3"></script><script src="game.js?v=4" type="module"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#11100f">
+  <title>NeuroQuest — The Architecture of Thought</title>
+  <meta name="description" content="An immersive exploration of the anatomical and neural foundations of human reasoning. Explore an MRI-derived brain, make virtual sections and trace white-matter pathways.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/theme.css">
+  <link rel="stylesheet" href="styles/web.css">
+  <link rel="stylesheet" href="styles/opening.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar chrome">
+      <button class="brand" id="brand" data-tip="About NeuroQuest" aria-label="NeuroQuest The Architecture of Thought">
+        <img src="assets/mark.svg" alt="" width="43" height="43">
+        <span><strong>NeuroQuest</strong> <em>The Architecture of Thought</em></span>
+      </button>
+      <nav class="modes" aria-label="Exploration mode">
+        <button data-mode="anatomy" aria-pressed="true" data-tip="Surface anatomy · 1"><i data-icon="anatomy"></i>Anatomy</button>
+        <button data-mode="interior" aria-pressed="false" data-tip="Structures beneath the cortex · 2"><i data-icon="interior"></i>Interior</button>
+        <button data-mode="section" aria-pressed="false" data-tip="Cut through the MRI atlas · 3"><i data-icon="section"></i>Section</button>
+        <button data-mode="networks" aria-pressed="false" data-tip="White-matter pathways · 4"><i data-icon="networks"></i>Networks</button>
+      </nav>
+      <div class="utility">
+        <a href="cardboard.html" id="vr-link" class="vr-link" aria-label="Enter VR with a smartphone"><i data-icon="vr" data-size="22"></i><span>Enter VR</span></a>
+        <button class="icon" id="fullscreen" aria-label="Full screen" data-tip="Full screen · F"><i data-icon="fullscreen"></i></button>
+        <button class="icon" id="help" aria-label="Guide, shortcuts and credits" data-tip="Guide and credits · ?"><i data-icon="help"></i></button>
+      </div>
+    </header>
+
+    <main id="stage" aria-label="Interactive neuroanatomy">
+      <canvas id="brain" tabindex="0" aria-label="3D brain. Drag or use arrow keys to rotate. Use plus and minus to zoom. Press S to find a structure."></canvas>
+      <div id="labels"></div>
+      <div id="hover" hidden></div>
+      <div id="loading" role="status">Loading MRI anatomy…</div>
+      <div id="problem" hidden role="alert"><span></span><button>Retry</button></div>
+      <aside id="source-line" aria-live="polite" hidden></aside>
+    </main>
+
+    <div class="lower chrome" id="lower">
+      <div class="context" id="context" hidden>
+        <section id="interior" aria-label="Interior controls" hidden>
+          <label for="opacity">Cortex opacity</label>
+          <input type="range" id="opacity" min="0" max="100" value="19">
+          <output id="percent" for="opacity">19%</output>
+          <span class="divider"></span>
+          <button id="shell" data-tip="Hide or restore the cortex"><i data-icon="hide" data-size="18"></i><span>Hide cortex</span></button>
+        </section>
+        <section id="section" aria-label="Section controls" hidden>
+          <div class="cluster" aria-label="Plane" role="group">
+            <button data-plane="sagittal">Sagittal</button><button data-plane="coronal">Coronal</button><button data-plane="axial">Axial</button>
+          </div>
+          <div class="slice-step">
+            <span id="from-side">L</span>
+            <input type="range" min="-65" max="67" id="position" aria-label="Section position in millimetres">
+            <span id="to-side">R</span>
+            <output id="offset" for="position">0 mm</output>
+          </div>
+          <div class="row">
+            <button class="icon" id="reverse" data-tip="Reverse visible side" aria-label="Reverse visible side"><i data-icon="flip"></i></button>
+            <button class="icon" id="slice" data-tip="Isolate cross-section" aria-label="Isolate cross-section"><i data-icon="isolate"></i></button>
+            <button id="mri" data-tip="View the T1 MRI without tissue colors">T1</button>
+          </div>
+        </section>
+        <section id="networks" aria-label="Pathway controls" hidden>
+          <div class="row">
+            <label class="select" data-tip="Select a pathway">
+              <select id="tract" aria-label="White-matter pathway"></select><i data-icon="down" data-size="15"></i>
+            </label>
+            <button class="icon" id="tract-info" data-tip="About this pathway" aria-label="Pathway information"><i data-icon="info" data-size="18"></i></button>
+            <button class="icon" id="one-tract" aria-label="Isolate pathway" data-tip="Isolate pathway"><i data-icon="isolate"></i></button>
+          </div>
+          <span class="divider"></span>
+          <div class="row">
+            <button id="signals" aria-pressed="true"><i data-icon="signal"></i>Signals</button>
+            <button id="play" class="icon" aria-label="Pause signals" data-tip="Pause signals"><i data-icon="pause" data-size="18"></i></button>
+          </div>
+        </section>
+      </div>
+      <div class="tools">
+        <div class="anchor view-anchor">
+          <button class="view-button panel" id="view" aria-expanded="false" aria-controls="views">
+            <i data-icon="cube"></i><span id="view-title">Three-quarter</span><i data-icon="down" data-size="15"></i>
+          </button>
+          <div class="popover panel" id="views" hidden aria-label="Anatomical viewpoints"></div>
+        </div>
+        <div class="discovery panel">
+          <button id="browse" aria-label="Structures" aria-expanded="false" aria-controls="index" data-tip="Find a structure · S"><i data-icon="search" data-size="18"></i><span>Structures</span></button>
+          <span class="divider"></span>
+          <button id="label-toggle" aria-label="Labels" aria-pressed="true" data-tip="Show or hide anatomical labels · L"><i data-icon="tag" data-size="18"></i><span>Labels</span></button>
+        </div>
+        <div class="zoom panel">
+          <button class="icon" id="minus" aria-label="Zoom out" data-tip="Zoom out · −"><i data-icon="minus"></i></button>
+          <button class="icon" id="plus" aria-label="Zoom in" data-tip="Zoom in · +"><i data-icon="plus"></i></button>
+          <span class="divider"></span>
+          <button class="icon" id="reset" aria-label="Reset view" data-tip="Reset view · R"><i data-icon="reset"></i></button>
+        </div>
+      </div>
+    </div>
+    <button id="restore" class="quiet-button chrome" hidden><i data-icon="reset" data-size="16"></i>Whole brain</button>
+    <button id="wake" class="panel" aria-label="Show controls" hidden><i data-icon="sliders" data-size="18"></i>Show controls</button>
+    <aside id="index" class="panel drawer" aria-labelledby="index-title" hidden>
+      <div class="drawer-top"><h2 id="index-title">Structures</h2><button class="icon" id="index-close" aria-label="Close structures"><i data-icon="x"></i></button></div>
+      <label class="find"><i data-icon="search" data-size="18"></i><input id="find" type="search" placeholder="Find a region or landmark" aria-label="Find a region or landmark" autocomplete="off"></label>
+      <div class="cluster sides" role="group" aria-label="Hemisphere">
+        <button data-side="L">Left</button><button data-side="">Both</button><button data-side="R">Right</button>
+      </div>
+      <div id="list" class="scroll" tabindex="0" aria-label="Structure list"></div>
+    </aside>
+    <aside id="reading" class="panel drawer" aria-label="Scientific notes" hidden>
+      <div class="drawer-top"><span class="eyebrow" id="kind"></span><button class="icon" id="read-close" aria-label="Close information"><i data-icon="x"></i></button></div>
+      <div id="article" class="scroll" tabindex="0" role="article"></div>
+    </aside>
+    <button id="selection" class="panel" hidden></button>
+    <div role="status" id="notice" hidden></div>
+    <div class="sr" aria-live="polite" id="announcement"></div>
+    <div role="tooltip" id="tooltip" hidden></div>
+  </div>
+
+  <dialog id="guide" class="panel" aria-labelledby="guide-title">
+    <form method="dialog"><button class="icon close" aria-label="Close guide"><i data-icon="x"></i></button></form>
+    <div class="scroll">
+      <span class="eyebrow">NeuroQuest 2.0</span>
+      <h1 id="guide-title">The Architecture of Thought</h1>
+      <p>How can a familiar relationship help us understand a new one? Explore the regions and pathways that work together when we reason.</p>
+      <div class="actions"><button id="replay"><i data-icon="play" data-size="16"></i>Play introduction</button><button id="study-link">Study findings <i data-icon="arrow" data-size="16"></i></button></div>
+      <h3>Explore the atlas</h3>
+      <p>Drag the brain to rotate. Pinch or scroll to zoom. Select the surface, a label or an entry in Structures. Use the view menu to inspect a different side. Medial view hides one hemisphere.</p>
+      <p><b>Interior</b> reveals deeper anatomy. Use the opacity slider, then select a structure to isolate it or move closer.</p>
+      <p><b>Section</b> cuts the same MRI template along three planes. The slider measures millimetres from the surface RAS origin. A and P indicate anterior and posterior. L and R indicate anatomical left and right. The letters disappear on free rotation. Reverse the visible side or inspect a single slice. T1 shows the masked MRI in grayscale.</p>
+      <p><b>Networks</b> shows sampled tractography. Choose a bundle to inspect its course. Gold signals are an illustration. They carry no measured direction, timing or activity.</p>
+      <details><summary>Keyboard shortcuts</summary>
+        <dl class="keys">
+          <dt>1 – 4</dt><dd>Change mode</dd><dt>Arrows</dt><dd>Rotate brain</dd>
+          <dt>+ / −</dt><dd>Zoom</dd><dt>R</dt><dd>Reset view</dd>
+          <dt>S / L</dt><dd>Find a structure / Toggle labels</dd><dt>[ / ]</dt><dd>Move cut or change opacity</dd>
+          <dt>Space</dt><dd>Pause or resume signals</dd><dt>F / ?</dt><dd>Full screen / Guide</dd><dt>Esc</dt><dd>Close or clear selection</dd>
+        </dl>
+      </details>
+      <details><summary>Anatomy, evidence and credits</summary>
+        <p>Alexander Berrio · Graduate Institute of Mind, Brain, and Consciousness, Taipei Medical University.</p>
+        <p>The atlas is a modified average reference for education and research. It cannot be used for diagnosis, surgical planning or individual measurements. Functional concepts use anatomical landmarks with explicit limits.</p>
+        <p>Derived from FreeSurfer's fsaverage subject (aseg segmentation and pial surfaces). Fischl et al., Neuron 2002; Fischl et al., Human Brain Mapping 1999. Meshes by takuhironishimura with additional FreeSurfer surfaces and annotations. <a href="LICENSES/FS-LICENSE.txt" target="_blank" rel="noopener">FreeSurfer terms</a></p>
+        <p>Sampled HCP842 streamlines from Yeh et al. (2018), adapted under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. The two templates have an approximate affine alignment.</p>
+        <p>Data were provided in part by the Human Connectome Project, WU-Minn Consortium (Principal Investigators: David Van Essen and Kamil Ugurbil; 1U54MH091657) funded by the 16 NIH Institutes and Centers that support the NIH Blueprint for Neuroscience Research; and by the McDonnell Center for Systems Neuroscience at Washington University.</p>
+        <p>The opening uses the visual resemblance of a tree and fiber bundles as a metaphor. <a href="https://commons.wikimedia.org/wiki/File:Iris_of_the_Human_Eye.jpg" target="_blank" rel="noopener">Iris of the Human Eye</a> by Mcorrens, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</p>
+        <a href="credits.html" target="_blank" rel="noopener">Sources, transformations and license notices</a>
+      </details>
+    </div>
+  </dialog>
+  <dialog id="figure" class="panel" aria-label="Original Mango statistical figure">
+    <form method="dialog"><button class="icon close" aria-label="Close figure"><i data-icon="x"></i></button></form>
+    <span class="eyebrow">Berrio · Group fMRI</span><h2>Analogy &gt; Semantic</h2>
+    <img alt="Mango sagittal, coronal and axial images showing the original whole-brain FWE-corrected result">
+    <p>SPM25 · 30 participants · Voxel-level FWE p &lt; .05. The small clusters are shown in the original display space. The 3D atlas is an independent reference.</p>
+    <a href="assets/research/mango_fwe.webp" target="_blank" rel="noopener">Open original image</a>
+  </dialog>
+  <section id="opening" hidden aria-label="Introduction">
+    <div id="sequence" aria-hidden="true"></div>
+    <div id="captions"></div>
+    <button id="skip">Skip introduction <i data-icon="arrow" data-size="17"></i></button>
+  </section>
+  <section id="fallback" hidden role="alert">
+    <img src="assets/anatomy/reference.webp" loading="lazy" alt="Static left lateral view of the FreeSurfer fsaverage brain">
+    <div><span class="eyebrow">Static anatomical reference · fsaverage</span>
+    <h1>NeuroQuest</h1><p>Interactive 3D is unavailable.</p>
+    <button>Retry 3D</button> <a href="credits.html">Sources and terms</a></div>
+  </section>
+  <noscript>Enable JavaScript to explore the 3D atlas. <a href="assets/anatomy/reference.webp">View static MRI anatomy</a></noscript>
+  <script type="module" src="src/core/boot.js"></script>
+</body>
+</html>

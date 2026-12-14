@@ -1,0 +1,50 @@
+{
+  "SLF": {
+    "offset": 0,
+    "count": 660,
+    "samples": 48,
+    "inBrain": 0.995
+  },
+  "CC": {
+    "offset": 190080,
+    "count": 1000,
+    "samples": 48,
+    "inBrain": 0.9938
+  },
+  "IFOF": {
+    "offset": 478080,
+    "count": 660,
+    "samples": 48,
+    "inBrain": 0.9945
+  },
+  "UF": {
+    "offset": 668160,
+    "count": 658,
+    "samples": 48,
+    "inBrain": 0.9937
+  },
+  "AF": {
+    "offset": 857664,
+    "count": 660,
+    "samples": 48,
+    "inBrain": 0.9986
+  },
+  "C": {
+    "offset": 1047744,
+    "count": 660,
+    "samples": 48,
+    "inBrain": 0.9872
+  },
+  "ILF": {
+    "offset": 1237824,
+    "count": 660,
+    "samples": 48,
+    "inBrain": 0.9838
+  },
+  "CST": {
+    "offset": 1427904,
+    "count": 660,
+    "samples": 48,
+    "inBrain": 0.9939
+  }
+}

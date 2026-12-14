@@ -1,0 +1,104 @@
+{
+  "all": {
+    "name": "All pathways",
+    "route": "Eight tract families sampled from diffusion MRI tractography.",
+    "function": "Explore commissural fibers crossing between hemispheres, association fibers linking areas on one side and descending projection fibers.",
+    "reasoning": "Choose a pathway to compare its course with the regions discussed in the atlas. Reasoning draws on different networks as a task changes.",
+    "limits": "Only selected examples are visible. The sampled streamlines cannot establish a specific connection for a task or participant.",
+    "refs": [
+      "35169827",
+      "32762521",
+      "23684880"
+    ]
+  },
+  "SLF": {
+    "name": "Superior longitudinal fasciculus",
+    "route": "Long association fibers running between frontal and parietal territories.",
+    "function": "Runs above the insula with several proposed branches linking different parts of lateral frontal and posterior cortex.",
+    "reasoning": "Frontoparietal interactions can support the maintenance and comparison of relationships.",
+    "limits": "Definitions of the superior longitudinal system vary. The arcuate fasciculus is a separate atlas bundle here.",
+    "refs": [
+      "33881634",
+      "35169827",
+      "32762521"
+    ]
+  },
+  "CC": {
+    "name": "Corpus callosum",
+    "route": "The major commissure connecting the cerebral hemispheres.",
+    "function": "Fibers cross the midline above the ventricular system and fan out toward the two cortical surfaces.",
+    "reasoning": "Coordination across sides can matter when solving problems that combine information from different parts of the visual field.",
+    "limits": "The selected streamlines and the anatomical midline mesh come from different averages. Neither shows synaptic direction.",
+    "refs": [
+      "35169827",
+      "18272674"
+    ]
+  },
+  "IFOF": {
+    "name": "Inferior fronto-occipital fasciculus",
+    "route": "A long ventral pathway between posterior and frontal territories.",
+    "function": "Courses through deep temporo-occipital white matter toward the frontal lobe.",
+    "reasoning": "Ventral association systems are studied in visual and semantic processing, which supply information for analogies.",
+    "limits": "Exact endpoints and functional assignments remain debated. This bundle cannot be inferred from a white-matter fMRI peak.",
+    "refs": [
+      "35169827",
+      "23107648",
+      "27881854"
+    ]
+  },
+  "UF": {
+    "name": "Uncinate fasciculus",
+    "route": "A hook-shaped bundle between anterior temporal and ventral frontal regions.",
+    "function": "Curves around the anterior portion of the lateral fissure between the temporal pole and orbital frontal areas.",
+    "reasoning": "Retrieved knowledge and the significance of previous experiences may inform a choice between potential matches.",
+    "limits": "Multiple roles in memory, language and emotion have been proposed. Its role in analogy remains uncertain.",
+    "refs": [
+      "23649697",
+      "27881854"
+    ]
+  },
+  "AF": {
+    "name": "Arcuate fasciculus",
+    "route": "A curved association pathway between posterior temporal and frontal regions.",
+    "function": "Sweeps around the posterior end of the lateral fissure and passes through parietal white matter.",
+    "reasoning": "Language networks can help encode a relation in words. Several routes contribute to these processes.",
+    "limits": "Subdivisions and their boundaries with the superior longitudinal system differ across descriptions.",
+    "refs": [
+      "23107648",
+      "33881634"
+    ]
+  },
+  "C": {
+    "name": "Cingulum",
+    "route": "A medial association bundle curving above the corpus callosum and toward the medial temporal lobe.",
+    "function": "Contains fibers of different lengths that enter and leave along its course.",
+    "reasoning": "Connections between memory and control systems may help retrieve useful context during a comparison.",
+    "limits": "It is a collection of overlapping fibers. A streamline spanning distant regions cannot establish a direct physiological connection.",
+    "refs": [
+      "29753752",
+      "20011138"
+    ]
+  },
+  "ILF": {
+    "name": "Inferior longitudinal fasciculus",
+    "route": "A ventral occipitotemporal association tract.",
+    "function": "Extends along the length of the lower temporal lobe toward posterior visual areas.",
+    "reasoning": "Visual object information can supply the features compared in a picture-based reasoning task.",
+    "limits": "The anatomical role of this pathway is broader than one type of stimulus. Neighboring ventral pathways are difficult to separate with diffusion imaging.",
+    "refs": [
+      "35169827",
+      "28255843"
+    ]
+  },
+  "CST": {
+    "name": "Corticospinal tract",
+    "route": "A descending pathway from cerebral cortex through the internal capsule into the brainstem.",
+    "function": "Fibers from multiple cortical areas converge and descend toward spinal motor systems.",
+    "reasoning": "A response can require hand movement even if the comparison itself is abstract. The pathway offers a motor example.",
+    "limits": "The streamlines end within the atlas coverage. The complete spinal course, terminations and physiological direction are not measured here.",
+    "refs": [
+      "35169827",
+      "37076628"
+    ]
+  }
+}
