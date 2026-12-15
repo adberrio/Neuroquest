@@ -1,5 +1,5 @@
 import { readJSON } from '../core/assets.js';
-import { groups, deep, single, sideName, medial, landmarks } from '../core/regions.js';
+import { groups, deep, lateral, sideName, medial } from '../core/regions.js';
 import { suggested } from '../core/networks.js';
 import { $, icon } from '../core/ui.js';
 
@@ -58,9 +58,10 @@ export function list(regions, term) {
         item.atlas || '',
         id,
         study ? 'study replication fmri analogy mango' : '',
-        id === 'ventral' ? 'hypothalamus' : '',
+        item.short,
+        sideName(lateral[id]),
         id === 'temporal' ? 'temporal cortex' : '',
-        id === 'lateral' ? 'sylvian fissure' : '',
+
         id === 'rlpfc' ? 'frontopolar' : '',
         id === 'dlpfc' ? 'middle frontal gyrus' : '',
       ].join(' ');
@@ -70,6 +71,7 @@ export function list(regions, term) {
         '<button data-region="' +
         id +
         '"><span>' +
+        (lateral[id] ? sideName(lateral[id]) + ' ' : '') +
         item.name +
         '</span>' +
         (study ? '<span class="hint">fMRI</span>' : icon('next', 14)) +
@@ -77,7 +79,7 @@ export function list(regions, term) {
     }
     if (html) results.push('<h3 class="eyebrow">' + group + '</h3>' + html);
   }
-  $('list').innerHTML = results.join('') || '<p>No matching structure. Try a broader term.</p>';
+  $('list').innerHTML = results.join('') || '<p>No matching region. Try a broader term.</p>';
   $('list').scrollTop = 0;
 }
 function studyPanel(study, region, open) {
@@ -107,28 +109,27 @@ function studyPanel(study, region, open) {
   return (
     '<details class="study" ' +
     (open ? 'open' : '') +
-    '><summary>Study findings · fMRI</summary>' +
+    '><summary>Analogy &gt; Semantic · fMRI</summary>' +
     '<p><b>' +
     study.author +
     ' · ' +
     study.kind +
-    '</b></p>' +
-    '<p>Gold marks the anatomical reference. The statistical result appears only in the original figure.</p>' +
-    '<h3>Analogy &gt; Semantic</h3>' +
-    '<p>' +
+    '</b><br>' +
     study.participants +
-    ' participants. ' +
-    study.method +
-    '</p>' +
-    '<p>Atlas labels from ' +
-    study.atlas +
-    '.</p>' +
-    peaks.join('') +
+    ' participants · Whole-brain voxel FWE p &lt; .05</p>' +
     '<button data-action="figure"><img loading="lazy" src="' +
     study.image +
     '" alt="Original Mango statistical figure with three MRI planes">Enlarge Mango figure ' +
     icon('outside', 14) +
     '</button>' +
+    '<p>The Mango figure and peak values show the group findings. Ivory on the 3D brain marks reference anatomy. The moving colors are simulations.</p>' +
+    peaks.join('') +
+    '<h3>What was compared?</h3><p>Participants completed a relationship between pairs of pictures in the analogy condition. In the semantic condition they chose an associate of one picture.</p>' +
+    '<p>' +
+    study.method +
+    ' Atlas labels from ' +
+    study.atlas +
+    '.</p>' +
     study.limits.map((s) => '<p>' + s + '</p>').join('') +
     link(study.repo, 'Analysis and peak table') +
     ' · ' +
@@ -140,7 +141,7 @@ const block = (title, text) => (text ? '<h3>' + title + '</h3><p>' + text + '</p
 const action = (id, mark, title) =>
   '<button data-action="' + id + '">' + icon(mark, 16) + title + '</button>';
 function sideChoice(s) {
-  if (single.has(s.selection)) return '';
+  if (lateral[s.selection]) return '';
   const choices = [
     ['L', 'Left'],
     ['', 'Both'],
@@ -166,8 +167,8 @@ function sideChoice(s) {
 function locationText(s) {
   const id = s.selection;
   if (s.mode === 'section') {
-    if (landmarks[id])
-      return 'This landmark uses a surface annotation. The volume has broader cortical parcels.';
+    if (s.mri)
+      return 'The T1 slice shows the original grayscale image. Use tissue colors to see the model and your selection.';
     return 'The cut shows the selected label only where the plane intersects it.';
   }
   if (s.mode === 'networks')
@@ -196,23 +197,15 @@ export function regionNotes(book, s, { studyOpen = false, focused = false } = {}
     controls.push(action('locate', 'anatomy', isDeep ? 'View in Interior' : 'View in Anatomy'));
   if (medial.has(id) && allowLayer && !s.medialSide)
     controls.push(action('medial', 'cube', 'Medial view'));
-  const group = isDeep
-    ? 'Internal anatomy'
-    : landmarks[id]
-      ? 'Surface landmark'
-      : 'Anatomical reference';
   $('kind').textContent =
-    (sideName(s.side) ? sideName(s.side) + ' · ' : '') + (isStudy ? entry.name : group);
+    (sideName(s.side) ? sideName(s.side) + ' · ' : '') +
+    (isStudy ? 'Replication label' : 'Analogy literature');
   const note = locationText(s);
   const rel = suggested[id];
   const refIDs = [
     ...(entry.refs || []),
     ...(isStudy ? [study.original] : []),
-    isDeep || id === 'cerebellum' || id === 'brainstem'
-      ? '11832223'
-      : landmarks[id]
-        ? '20547229'
-        : '16530430',
+    isDeep ? '11832223' : '16530430',
   ];
   const side = sideName(s.side).toLowerCase();
   const content =
@@ -228,11 +221,17 @@ export function regionNotes(book, s, { studyOpen = false, focused = false } = {}
     '</div>' +
     (note ? '<p class="keynote">' + note + '</p>' : '') +
     (isStudy ? studyPanel(study, id, studyOpen) : '') +
+    (isStudy
+      ? ''
+      : '<p class="keynote">The curves now follow this region. The colored responses are simulations, independent of the replication peaks.</p>') +
     block('Landmarks', entry.landmarks) +
     (entry.atlas ? '<p class="keynote"><b>Atlas</b> &nbsp; ' + entry.atlas + '</p>' : '') +
-    '<span class="eyebrow">Published research</span>' +
+    (isStudy ? '' : '<span class="eyebrow">Published research</span>') +
     block('Function', entry.function) +
-    block('Role in reasoning', entry.reasoning) +
+    block(
+      isStudy ? 'What the contrast can tell us' : 'Role in analogical reasoning',
+      entry.reasoning,
+    ) +
     block('Connections', entry.connections) +
     (rel && s.mode !== 'networks'
       ? '<div class="actions">' + action('connect', 'networks', 'Compare pathways') + '</div>'

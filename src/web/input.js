@@ -17,7 +17,7 @@ export function gestures({ camera, atlas, ui, relabel, book }) {
     hoverTime = 0,
     point;
   const hoverTest = () => {
-    if (!point || pointers.size || !atlas.ready || $('app').classList.contains('idle')) return;
+    if (!point || pointers.size || !atlas.ready) return;
     hoverTime = performance.now();
     const { x, y } = point;
     const hit = camera.hit(x, y);

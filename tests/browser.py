@@ -11,7 +11,9 @@ from playwright.sync_api import sync_playwright
 arg = argparse.ArgumentParser()
 arg.add_argument("url", nargs="?", default="http://127.0.0.1:4111/")
 arg.add_argument("--axe", help="Optional local path to axe.min.js")
-arg.add_argument("--only", choices=["desktop", "mobile", "intro", "failure", "vr", "motion"])
+arg.add_argument(
+    "--only", choices=["desktop", "mobile", "documentary", "intro", "failure", "vr", "motion"]
+)
 args = arg.parse_args()
 base = args.url.rstrip("/") + "/"
 errors = []
@@ -64,8 +66,6 @@ def idle(p):
 
 
 def click(p, selector):
-    if p.locator("#app.idle").count():
-        p.locator("#wake").click()
     p.locator(selector).first.click()
 
 
@@ -96,11 +96,123 @@ def link_state(p, key, url="#vr-link"):
     return q.get(key, [""])[0]
 
 
-def desktop():
-    p = setup()
+def documentary():
+    p = setup(862, 564, phone=True, reduced=False)
     p.goto(base + "index.html")
     idle(p)
-    ok(p.locator("#opening").is_hidden(), "reduced motion skips film")
+    ok(
+        p.locator("#opening").is_hidden() and p.locator("#film").is_visible(),
+        "default entry goes directly to the film",
+    )
+    ok(
+        p.locator("#play").get_attribute("aria-label").startswith("Pause"),
+        "automatic playback, no start or answers required",
+    )
+    p.wait_for_function(
+        "document.querySelector('#phase').textContent==='Making a choice'", timeout=36000
+    )
+    ok(
+        p.locator("#app.resting").count() == 1 and p.locator("#play").is_visible(),
+        "watching dims the tools but leaves playback in reach",
+    )
+    click(p, "#play")
+    idle(p)
+    assert p.locator("#app.resting").count() == 0
+    ok(
+        "foot" in p.locator("#narration").inner_text() and link_state(p, "playing") == "false",
+        "the participant answers the first trial without any input",
+    )
+
+    def canvas(id):
+        return p.locator("#" + id).evaluate("c=>c.toDataURL()")
+
+    a = canvas("film")
+    graph = canvas("trace")
+    film = p.locator("#film").bounding_box()
+    for u in [0.40, 0.565, 0.73, 0.90]:
+        p.touchscreen.tap(film["x"] + u * film["width"], film["y"] + 0.72 * film["height"])
+    p.wait_for_timeout(400)
+    ok(
+        a == canvas("film") and graph == canvas("trace") and p.locator("#reading").is_hidden(),
+        "paused film, chart and non-interactive pictures",
+    )
+    ok(
+        p.locator("#film-frame :is(button,input,a,select,[tabindex])").count() == 0,
+        "no response controls",
+    )
+    click(p, "#chapters button:nth-child(4)")
+    click(p, "[data-step=next]")
+    assert "delayed" in p.locator("#phase").inner_text().lower()
+    click(p, "[data-step=next]")
+    ok(
+        p.locator("#trial-count").inner_text() == "02 / 04" and link_state(p, "playing") == "false",
+        "stage stepping crosses trials without resuming",
+    )
+    click(p, "#chapters button:nth-child(3)")
+    assert "book" in p.locator("#narration").inner_text()
+    click(p, "#chapters button:nth-child(4)")
+    assert "paper" in p.locator("#narration").inner_text()
+    for answer in ["bottle", "account", "foot"]:
+        click(p, "[data-step=next-trial]")
+        click(p, "#chapters button:nth-child(4)")
+        assert answer in p.locator("#narration").inner_text()
+    ok(True, "all four scripted selections, next trial and wrap")
+    click(p, "[data-step=back-trial]")
+    click(p, "[data-step=previous]")
+    assert p.locator("#trial-count").inner_text() == "03 / 04"
+    click(p, "#model-info")
+    ok(
+        "scripted" in p.locator("#model").inner_text() and "fMRI" in p.locator("#model").inner_text(),
+        "visible simulation method and limits",
+    )
+    ok(
+        p.locator("#model-stage").inner_text() == p.locator("#phase").inner_text()
+        and "Handwerker" in p.locator("#model-source").inner_text()
+        and p.locator("#model-source").get_attribute("href").endswith("10.1016/j.neuroimage.2003.11.029")
+        and "bottle" in p.locator("#model-example").inner_text(),
+        "current trial, stage and hemodynamic evidence stay together",
+    )
+    axe(p, "simulation method")
+    p.keyboard.press("Escape")
+    click(p, "[data-step=replay]")
+    p.wait_for_function("document.querySelector('#phase').textContent.includes('Seeing')")
+    now = link_state(p, "time")
+    p.wait_for_function(
+        "prior=>new URL(document.querySelector('#vr-link').href).searchParams.get('time')!==prior",
+        arg=now,
+    )
+    ok(
+        link_state(p, "playing") == "true" and p.locator("#trial-count").inner_text() == "03 / 04",
+        "replay restarts the same analogy",
+    )
+    p.locator("#brain").focus()
+    p.keyboard.press("Space")
+    p.keyboard.press(".")
+    assert link_state(p, "playing") == "false"
+    click(p, "#bold")
+    t = link_state(p, "time")
+    click(p, "#vr-link")
+    p.locator("#touch:enabled").wait_for()
+    click(p, "#touch")
+    p.wait_for_function("document.querySelector('#description').textContent.length>0")
+    assert "bottle" in p.locator("#description").text_content()
+    click(p, ".exit")
+    click(p, "#back")
+    idle(p)
+    ok(
+        link_state(p, "time") == t
+        and link_state(p, "playing") == "false"
+        and link_state(p, "bold") == "false",
+        "web and phone handoff preserves time, pause and layers",
+    )
+    p.close()
+
+
+def desktop():
+    p = setup()
+    p.goto(base + "index.html?playing=false&time=4")
+    idle(p)
+    ok(p.locator("#opening").is_hidden(), "the scripted task is immediately accessible")
     p.locator("#labels button").first.wait_for()
     ok(p.locator("#labels button").count() >= 2, "projected atlas labels appear")
     axe(p, "anatomy")
@@ -123,7 +235,7 @@ def desktop():
     p.locator("#brain").focus()
     p.keyboard.press("s")
     axe(p, "index")
-    click(p, "button[data-side=R]")
+    ok(p.locator("[data-region]").count() == 8, "six literature landmarks and two replication labels")
     p.locator("#find").fill("precun")
     p.keyboard.press("Enter")
     p.locator("#article .study").wait_for()
@@ -133,7 +245,7 @@ def desktop():
         and link_state(p, "view") == "medial",
         "keyboard index locates the right medial precuneus",
     )
-    click(p, ".study summary")
+    assert p.locator(".study[open]").count() == 1
     axe(p, "study")
     study = p.locator(".study").inner_text()
     ok(
@@ -145,7 +257,7 @@ def desktop():
     ok(p.locator("#figure").is_visible(), "original Mango figure")
     p.keyboard.press("Escape")
     click(p, ".bibliography summary")
-    ok(p.locator(".bibliography li a").count() >= 3, "expandable scientific references")
+    ok(p.locator(".bibliography li a").count() >= 2, "expandable scientific references")
     click(p, "#read-close")
     for m in ["interior", "section", "networks", "anatomy"]:
         mode(p, m)
@@ -160,7 +272,7 @@ def desktop():
     assert p.locator("#percent").inner_text() == "0%"
     click(p, "#shell")
     click(p, "#browse")
-    click(p, "[data-region=hippocampus]")
+    click(p, "[data-region=white]")
     click(p, "[data-action=isolate]")
     ok("Show surrounds" in p.locator("#article").inner_text(), "isolation with focus")
     click(p, "[data-action=isolate]")
@@ -185,21 +297,27 @@ def desktop():
         click(p, "#slice")
         click(p, "#reverse")
     click(p, "#browse")
-    click(p, "[data-region=thalamus]")
-    ok(int(link_state(p, "position")) > 0, "section index locates right thalamic voxels")
+    click(p, "[data-region=precuneus]")
+    ok(int(link_state(p, "position")) > 0, "section index locates the right precuneus")
     click(p, "#read-close")
     mode(p, "networks")
     axe(p, "networks")
-    p.locator("#tract").select_option("UF")
+    p.locator("#tract").select_option("SLF")
     click(p, "#one-tract")
     assert p.locator("#one-tract").get_attribute("aria-pressed") == "true"
     click(p, "#signals")
-    click(p, "#play")
-    assert link_state(p, "playing") == "false"
+    assert link_state(p, "playing") == "false" and link_state(p, "signals") == "false"
     click(p, "#play")
     assert link_state(p, "playing") == "true"
+    click(p, "#bold")
+    assert link_state(p, "bold") == "false" and p.locator("#layers-off").is_visible()
+    click(p, "#play")
     click(p, "#signals")
-    ok(p.locator("#play").is_disabled(), "disable, pause and resume simulated impulses")
+    click(p, "#bold")
+    ok(
+        link_state(p, "playing") == "false" and link_state(p, "signals") == "true",
+        "independent display layers and playback",
+    )
     click(p, "#tract-info")
     ok(
         "Functional connectivity" in p.locator("#article").inner_text(),
@@ -241,11 +359,23 @@ def desktop():
 
 def mobile():
     p = setup(390, 844, True)
-    p.goto(base + "index.html")
+    p.goto(base + "index.html?playing=false&time=5")
     idle(p)
-    p.touchscreen.tap(201, 456)
+    p.locator("#labels circle").first.wait_for()
+    x, y = p.locator("#labels circle").first.evaluate("c=>[+c.getAttribute('cx'),+c.getAttribute('cy')]")
+    p.touchscreen.tap(x, y)
     p.locator("#reading").wait_for()
     ok("undefined" not in p.locator("#article").inner_text(), "phone surface tap opens a reading sheet")
+    clip = p.locator("#film").bounding_box()
+    drawer = p.locator("#reading").bounding_box()
+    ok(
+        clip
+        and clip["height"] >= 48
+        and clip["y"] + clip["height"] <= drawer["y"] + 1
+        and p.locator("#transport").is_visible()
+        and p.locator("#phase").is_visible(),
+        "the compact participant and stage remain visible above the reading sheet",
+    )
     click(p, "#read-close")
     click(p, "#restore")
     cdp = p.context.new_cdp_session(p)
@@ -256,31 +386,36 @@ def mobile():
             dict(type=event, touchPoints=[dict(x=x, y=y, id=i) for i, (x, y) in enumerate(coords)]),
         )
 
-    touch("touchStart", [(155, 430)])
-    touch("touchMove", [(193, 453)])
-    touch("touchMove", [(214, 472)])
+    touch("touchStart", [(155, 212)])
+    touch("touchMove", [(193, 235)])
+    touch("touchMove", [(214, 254)])
     touch("touchEnd", [])
     p.wait_for_function("document.getElementById('view-title').textContent==='Custom view'")
-    touch("touchStart", [(150, 410), (230, 410)])
-    touch("touchMove", [(108, 410), (270, 410)])
+    touch("touchStart", [(150, 210), (230, 210)])
+    touch("touchMove", [(108, 210), (270, 210)])
     touch("touchEnd", [])
     p.wait_for_timeout(400)
     ok(p.locator("#labels button").count() == 0, "real touch orbit and pinch zoom")
     click(p, "#reset")
     axe(p, "phone anatomy")
-    for width, height in [(320, 640), (393, 852), (844, 390), (768, 1024)]:
+    for width, height in [(320, 568), (320, 640), (393, 852), (844, 390), (768, 1024)]:
         p.set_viewport_size({"width": width, "height": height})
         for m in ["interior", "section", "networks", "anatomy"]:
             mode(p, m)
             outside = p.evaluate("""()=>[...document.querySelectorAll(
-                '.topbar button, .topbar a, .lower button, .lower select, .lower input'
+                '.topbar button, .topbar a, .lower button, .lower select, .lower input, #transport button, #story button, #film, #trace'
               )].filter(x=>x.offsetWidth).filter(x=>{
                 const r=x.getBoundingClientRect();
                 return r.x<-.01||r.right>innerWidth+.01||r.y<0||r.bottom>innerHeight+.01
               }).map(x=>x.id||x.innerText)""")
             assert not outside, (width, height, m, outside)
+            assert p.locator("#trace").is_visible() and p.locator("#film").is_visible(), (
+                width,
+                height,
+                m,
+            )
         ok(True, "in-bounds controls in all modes at " + str(width) + "×" + str(height))
-        if width == 320:
+        if width == 320 and height == 640:
             axe(p, "compact phone")
         if width == 844:
             axe(p, "landscape phone")
@@ -306,10 +441,10 @@ def intro():
     p.locator("#opening").wait_for()
     p.locator("#opening").wait_for(state="hidden", timeout=24000)
     ok(not p.locator("#app").evaluate("x=>x.inert"), "timed film hands control to the brain")
-    p.mouse.move(117, 235)
-    p.locator("#wake").wait_for(timeout=17000)
-    p.keyboard.press("Tab")
-    ok(p.locator("#wake").is_hidden(), "idle controls restore on keyboard input")
+    ok(
+        p.locator("#play").is_visible() and p.locator("#film").is_visible(),
+        "film and playback continue after the optional opening",
+    )
     p.close()
 
 
@@ -342,7 +477,7 @@ def failure():
     idle(p)
     ok(p.locator("#problem").is_hidden(), "MRI load failure and retry")
     p.route("**/assets/pathways/*.gz", lambda r: r.abort())
-    click(p, "button[data-mode=networks]")
+    p.goto(base + "index.html?mode=networks")
     p.locator("#problem").wait_for()
     p.unroute_all()
     click(p, "#problem button")
@@ -393,10 +528,26 @@ def vr():
     p.wait_for_timeout(1100)
     assert not link_state(p, "selection", "#back")
     # A tap on the interior target in the right eye.
-    p.touchscreen.tap(587, 309)
+    p.touchscreen.tap(587, 298)
+    p.wait_for_function("document.querySelector('#back').href.includes('playing=false')")
+    p.touchscreen.tap(258, 298)
+    t = link_state(p, "time", "#back")
+    p.touchscreen.tap(146, 81)
+    ok(
+        link_state(p, "time", "#back") == t and not link_state(p, "selection", "#back"),
+        "stereo film pictures are inert",
+    )
+    p.touchscreen.tap(375, 219)
+    ok(
+        link_state(p, "signals", "#back") == "true" and link_state(p, "bold", "#back") == "false",
+        "VR layer control",
+    )
+    p.touchscreen.tap(50, 219)
+    ok("132%" in p.locator("#spoken").text_content(), "stereo zoom")
+    p.touchscreen.tap(587, 330)
     p.wait_for_function("""document.querySelector('#back').href.includes('mode=interior')""")
     ok(True, "stereo touch pick from right eye")
-    p.touchscreen.tap(70, 347)
+    p.touchscreen.tap(74, 364)
     ok(link_state(p, "opacity", "#back") == "0", "VR opacity preset")
     click(p, ".recenter")
     ok(p.locator("#spoken").inner_text() == "Centered", "recenter")
@@ -409,16 +560,16 @@ def vr():
         p.locator(".eye .toast").first.is_visible() and not link_state(p, "selection", "#back"),
         "long press recenters without selecting the brain",
     )
-    p.touchscreen.tap(258, 309)
+    p.touchscreen.tap(258, 331)
     p.wait_for_function("""document.querySelector('#back').href.includes('mode=section')""")
-    p.touchscreen.tap(258, 347)
+    p.touchscreen.tap(258, 364)
     ok(link_state(p, "position", "#back") == "5", "incremental VR section")
-    p.touchscreen.tap(351, 309)
+    p.touchscreen.tap(346, 331)
     p.wait_for_function("""document.querySelector('#back').href.includes('mode=networks')""")
-    p.touchscreen.tap(70, 347)
-    p.touchscreen.tap(164, 347)
+    p.touchscreen.tap(74, 364)
+    p.touchscreen.tap(343, 298)
     ok(
-        link_state(p, "tract", "#back") == "SLF" and link_state(p, "playing", "#back") == "true",
+        link_state(p, "tract", "#back") == "ILF" and link_state(p, "playing", "#back") == "true",
         "VR pathway and play controls",
     )
     click(p, ".exit")
@@ -451,22 +602,27 @@ def motion():
     p.evaluate("orient(0,-90)")
     p.wait_for_function("""document.querySelector('#spoken').textContent.includes('tracking on')""")
     p.wait_for_timeout(520)
-    p.evaluate("orient(10,-67.35)")
+    p.evaluate("orient(10,-63.4)")
     p.wait_for_function(
-        """document.querySelector('#back').href.includes('mode=interior')""", timeout=7200
+        """document.querySelector('#back').href.includes('mode=interior')""", timeout=14000
     )
     ok(True, "simulated yaw and pitch dwell on Interior")
-    p.evaluate("orient(-10,-67.35)")
+    p.evaluate("orient(-10,-63.4)")
     p.wait_for_function(
-        """document.querySelector('#back').href.includes('mode=section')""", timeout=7200
+        """document.querySelector('#back').href.includes('mode=section')""", timeout=14000
     )
-    p.evaluate("orient(-10,-60.86)")
-    p.wait_for_function("""document.querySelector('#back').href.includes('position=5')""", timeout=7200)
+    p.evaluate("orient(-10,-58.2)")
+    p.wait_for_function("""document.querySelector('#back').href.includes('position=5')""", timeout=14000)
     p.wait_for_timeout(1300)
     ok(link_state(p, "position", "#back") == "5", "holding gaze triggers one section step")
-    p.keyboard.press("r")
-    p.wait_for_function("""document.querySelector('#back').href.includes('selection=')""", timeout=7200)
-    ok(bool(link_state(p, "selection", "#back")), "gaze selects an anatomical label")
+    p.evaluate("orient(10,-69.3)")
+    p.wait_for_function("document.querySelector('#back').href.includes('playing=false')", timeout=14000)
+    ok(True, "gaze pauses the automatic film")
+    p.evaluate("orient(26,-65.6)")
+    p.wait_for_function("document.querySelector('#back').href.includes('mode=anatomy')", timeout=14000)
+    p.evaluate("orient(8,-87)")
+    p.wait_for_function("document.querySelector('#back').href.includes('selection=ifg')", timeout=14000)
+    ok(link_state(p, "side", "#back") == "L", "gaze selects the left inferior frontal gyrus")
     p.keyboard.press("Escape")
     p.locator("#setup").wait_for()
     ok(p.locator("#session").is_hidden(), "VR exit returns to setup")
@@ -479,7 +635,7 @@ if __name__ == "__main__":
             executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"),
             args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--disable-dev-shm-usage"],
         )
-        for case in [desktop, mobile, intro, failure, vr, motion]:
+        for case in [documentary, desktop, mobile, intro, failure, vr, motion]:
             if args.only and args.only != case.__name__:
                 continue
             case()

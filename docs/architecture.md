@@ -1,42 +1,54 @@
-# How the atlas works
+# How the demonstration works
 
-[Return to NeuroQuest](../README.md) · [Scientific data](data.md) · [Tests](testing.md)
+[Return to NeuroQuest](../README.md) · [Reasoning and evidence](reasoning.md) · [Anatomy and preparation](data.md) · [Tests](testing.md)
 
-## From quiz to atlas
+## One demonstration, two viewers
 
-The original web and Cardboard clients relied on game state, drawing code, an illustration collection and a remotely loaded brain. The old model contained 25 meshes, with only the hemispheres, cerebellum and brainstem visible. The new implementation reuses the brainstem, 20 internal meshes and the exact Mango image. The rest of the anatomy comes from the corresponding FreeSurfer template. Both versions remain available in Git history.
+The existing Three.js renderer, MRI sectioning, picking, opacity controls, phone sensor rig and research reader remain in place. A shared script now drives a fictional participant, the original project’s picture stimuli, the cortical display, traveling signals and BOLD plot. The web and stereo clients render the same sequence. The visitor controls the camera, anatomy and playback. Only the script selects answers.
 
-Two clients now control the same anatomical scene. Neither requires accounts, a shared session server or a remote model service. The website handles inspection and reading. The phone viewer offers a stationary binocular view with short controls and labels in the scene. The original game logic and illustration files stay in the parent revision.
+The selectable set contains six landmarks for the reasoning literature and two reference structures for the replication results. Other tissue supplies shape, depth and orientation. It cannot acquire simulated activity through the selection controls. The original Mango image and group statistics occupy their own evidence panel.
 
 ## Runtime
 
 | Component | Responsibility |
 | --- | --- |
 | [Bootstrap](../src/core/boot.js) and [UI helpers](../src/core/ui.js) | Load the appropriate client, share controls and provide a labeled still with retry if the renderer cannot start. |
-| [Anatomy](../src/core/anatomy.js) and [region mapping](../src/core/regions.js) | Own selection, side, pose, mode, display parameters, visibility and annotation rules. Keep the atlas in a common coordinate system. |
-| [Asset loader](../src/core/assets.js) and [picking](../src/core/picking.js) | Decode the packaged GLB layout. Reject groups of triangles that cannot intersect a ray before testing individual faces. Rays serve web clicks, phone taps and gaze. |
-| [Lighting](../src/core/lighting.js) and [display](../src/core/renderer.js) | Combine matte directional light, baked visibility and shading with independent depth passes for translucent layers. Adjust drawing resolution to the available frame budget. |
-| [Sectioning](../src/core/sectioning.js) and [tissue display](../src/core/tissue.js) | Use a common plane for mesh clipping and the sampled T1/label slice. A click on tissue resolves to its voxel label. The anatomical edge letters follow the projected axes. |
-| [Networks](../src/core/networks.js) | Sample the reference fibers, create narrow ribbons, isolate bundles and move an optional amber signal using a separate time parameter. |
-| [Web client](../src/web/explorer.js) | Coordinate camera fitting, pointer input, the opening, labels, controls, guide, searchable index, notes, citations and figure. |
-| [Phone client](../src/vr/viewer.js) | Manage the stereo rig, device orientation, gesture fallback, dwell, controls, recentering and exit. |
-| [State links](../src/core/share.js) | Carry mode, selected region, hemisphere, named view, cut, opacity, tract and signal settings between pages through validated URL parameters. |
+| [Reasoning](../src/core/reasoning.js) | Define four trials, five stages, participant poses, conceptual events and the hemodynamic model. Compute a complete frame at any point in the loop. |
+| [Film](../src/core/film.js) | Draw the rendered participant, original stimuli, scripted alternative, completed pair and scrolling traces. The images have no response targets. |
+| [Anatomy](../src/core/anatomy.js) and [region mapping](../src/core/regions.js) | Keep camera pose, inspection and lesson time independent. Map cortical atlas labels and hemispheres to the six model channels. |
+| [Asset loader](../src/core/assets.js) and [picking](../src/core/picking.js) | Decode the packaged GLBs. Reject groups of triangles that cannot intersect an input ray. Apply the region filter to mouse, touch and gaze hits. |
+| [Lighting](../src/core/lighting.js) and [display](../src/core/renderer.js) | Combine directional illumination, baked visibility, independent depth passes and the two simulation layers. Adjust drawing resolution to the available frame budget. |
+| [Sectioning](../src/core/sectioning.js) and [tissue display](../src/core/tissue.js) | Align mesh clipping, the sampled T1 slice and the segmentation. Use the same regional activity on labeled tissue. Leave the grayscale MRI uncolored. |
+| [Networks](../src/core/networks.js) | Draw reference streamlines, isolate pathways and advance illustrative pulses with the shared clock. |
+| [Web client](../src/web/explorer.js) and [story](../src/web/story.js) | Fit the brain to available space, handle inspection, project anatomical labels and update captions, progress and traces. Keep a compact film visible when a phone reader opens. |
+| [Phone viewer](../src/vr/viewer.js) and [stereo film](../src/vr/screen.js) | Manage the stereo rig, head orientation, gesture fallback, dwell, playback, recentering and exit. Repeat the film and plot at the same position in each eye. |
+| [State links](../src/core/share.js) | Validate navigation parameters for mode, selection, side, named view, cut, opacity, tract, time, pause and both simulation layers. |
 
-### State and rendering
+### Clock and interaction
 
-The renderer runs locally in ES modules using Three.js r164.1. The first surface model is about 402 kB. A capable desktop can replace it with a more detailed surface. The low-detail model remains available if the upgrade fails. Touch devices, low-memory clients and phone VR use the lighter geometry. Internal structures, the gray–white surfaces, section volume and tractography load on demand. Data are reused across mode changes. Selecting a region changes the per-vertex highlight only when the region or side changes.
+Every viewer has one local clock. The 84-second script wraps after the fourth answer and its observation interval. The model precomputes 20 samples per second per channel, including the preceding trial’s hemodynamic tail. Interpolation gives the participant, highlighted picture, plot, surface, section and pathway pulses a common time. Jumping to a stage immediately restores its expected history. See the [equations and interpretation](reasoning.md#the-layers-and-the-clock).
 
-The lighting passes resolve the nearest surface within each transparent group. Deep structures render before the translucent cortical shell. This limits stacking of many back faces and gives the opacity control a predictable result. An isolated structure can be inspected without a camera flight through tissue.
+Pausing freezes the script while the visitor can rotate, select, move a cut or adjust opacity. Camera interpolation uses a separate, bounded time step. A new stage can replace projected labels without moving the brain or clearing a selection. Reduced motion uses discrete poses and stage snapshots. In the web viewer, hidden tabs, the optional opening and modal dialogs suspend the demonstration. The region reader allows it to continue. During hands-free watching, the inspection tools dim slightly while playback, the study shortcut and both traces retain full contrast. The first tap still acts on its target.
 
-Sections use one slice of a 1 mm volume at a time. This keeps the sampled anatomy aligned with the visible cut while avoiding the memory and sampling cost of a full volume ray march in both eyes. The renderer uses a selected region's most populated labeled plane as an initial position when possible. The user can move away from that position.
+The [Blender source](../tools/participant.py) renders a fictional adult in 25 poses. A single local image stores the poses. The script moves between them, reaching the key as the answer appears. The browser loads the pictures independently and displays object names if an image fails. The film remains separate from pointer, touch and dwell targets.
 
-A static web scene avoids repeated GPU draws. The display samples active frame intervals and adjusts pixel density with a cap of 1.75 million pixels on small clients, 1.8 million across both eyes in VR and 4.2 million on desktop. These are operating targets. Browser, display and GPU limits still matter. Angular tracking rotates the viewer about a fixed point. The rig renders two off-axis views with independent scissor rectangles. An anatomical ray starts at the center eye for gaze or in the matching eye for a touch. A target must remain stable for the selected dwell time. Departure or a long interruption cancels progress.
+### Rendering and performance
+
+The renderer uses local ES modules and Three.js r164.1. The initial surface is about 402 kB. The sampled pathways load in the background once the surface is available. A capable desktop can replace the surface with a more detailed model. Touch, low-memory and stereo clients use lighter geometry. Interior anatomy, the white-matter surfaces and the section volume load on demand. Mode changes reuse the loaded data.
+
+Each cortical vertex has a stable activity channel. The shader reads current neural and BOLD values from a small uniform array. Channel zero has no activity. The graph computes its network mean separately. Inspection uses a different vertex attribute for the ivory highlight. This lets the two replication landmarks remain purely anatomical.
+
+The lighting passes resolve the nearest surface within each transparent group. Deep structures render before the translucent cortical shell. A section samples one 1 mm plane at a time. This keeps the tissue aligned with the cut without a full volume ray march for each eye. A selected landmark can supply the initial slice position. The visitor can change it.
+
+A paused, stationary web scene avoids repeated GPU draws. The renderer adapts pixel density with caps of 1.75 million pixels on small clients, 1.8 million across both eyes in VR and 4.2 million on desktop. Sustained performance depends on the physical device.
+
+Angular tracking rotates the viewer about a fixed point. The rig renders two off-axis views with separate scissor rectangles. A pick ray starts at the center eye for gaze or in the matching eye for touch. The target must remain stable for the selected dwell time. Leaving the target or interrupting tracking cancels progress. The film and chart sit at zero disparity, with the 3D brain rendered independently beneath them.
 
 ### Content and privacy
 
-Each key in [regions.json](../data/regions.json) joins a visible selection to anatomical landmarks, cognitive functions, reasoning, connections, caveats and literature. [pathways.json](../data/pathways.json) describes what can be concluded from a bundle. [references.json](../data/references.json) holds bibliographic records. [evidence.json](../data/evidence.json) keeps the empirical results separate. Use the data files to update text and citations. A new selectable structure also needs a supported mesh or segmentation rule, a selection test and source documentation.
+[Regions](../data/regions.json) describe each landmark, its interpretation and its limits. [Pathways](../data/pathways.json) explain the three structural examples. [References](../data/references.json) hold the bibliography. The [replication record](../data/evidence.json) has no input to the simulation. Adding a channel requires explicit evidence, a hemisphere and parcel rule, an updated model and coverage for surface and section selection.
 
-The opening uses a local Blender rendering of tree branches, a view of callosal fibers, a licensed eye photograph and a frame of the MRI model. The resemblance between branches and fibers is a visual analogy. Session storage remembers presentation preferences when available. Sensor readings stay in memory on the device. There is no telemetry. External citations and credits are ordinary links.
+By default the first analogy opens immediately. The optional introduction uses a Blender rendering of branches, sampled association fibers, a licensed eye photograph and a frame of the MRI model. Session storage remembers presentation preferences when available. Sensor readings stay in memory on the device. There is no account, application server or telemetry in the code. External citations and credits are ordinary links.
 
 ## Design and data choices
 
@@ -48,4 +60,4 @@ The references informed the interaction design. The meshes, content and implemen
 - [XTRACT](https://fsl.fmrib.ox.ac.uk/fsl/docs/diffusion/xtract.html) provides protocols for extracting pathways. The distributed [HCP842](https://brain.labsolver.org/hcp_trk_atlas.html) curves offered sampled trajectories with documented reuse terms. They are an approximate comparison against the anatomy. See [the transforms and their limits](data.md#structural-pathways).
 - No registered group statistical volume was available to support a voxel overlay. The selected parcel is contextual and the replication panel retains the measured figure. A future overlay requires the actual statistical map, space and transform chain, and independent checks of laterality and extent.
 
-The visual treatment follows the supplied obsidian, graphite, anatomical ivory, muted copper, bone white and antique gold palette. Source Serif 4 carries titles and labels. Inter carries controls, instructions and statistics. Most controls recede while the user studies the specimen.
+The visual treatment follows the supplied obsidian, graphite, anatomical ivory, muted copper, bone white and antique gold palette. Source Serif 4 carries titles and labels. Inter carries controls, instructions and statistics. Playback and inspection controls remain accessible during the demonstration.

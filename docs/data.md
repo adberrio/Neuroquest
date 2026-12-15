@@ -1,6 +1,6 @@
-# Anatomy, tractography and evidence
+# Anatomy, task and evidence
 
-NeuroQuest is a teaching atlas. Its geometry, parcel boundaries and MRI sections describe a population template. A separate diffusion atlas provides the streamlines. The empirical fMRI figure remains in its original display space. See [credits and terms](../BRAIN_MODEL_LICENSE.md) for redistribution requirements.
+NeuroQuest follows a scripted participant solving picture analogies. Its geometry, parcel boundaries and MRI sections describe a population template. A separate diffusion atlas provides the streamlines. The empirical fMRI figure remains in its original display space. See [credits and terms](../BRAIN_MODEL_LICENSE.md) for redistribution requirements.
 
 ## Inputs and integrity
 
@@ -38,9 +38,9 @@ The right-handed display coordinates are `(x, y, z) = (R, S, −A)` in millimetr
 
 - Both cortex meshes in the original GLB contained non-manifold edges. Both levels now use the full `lh.pial` and `rh.pial` surfaces. The right cerebellum also had a non-manifold edge. Both cerebellar sides were reconstructed from matching `aseg` labels 7/8 and 46/47. The white surfaces come from `lh.white` and `rh.white`.
 - `aseg` labels 251–255 supply the midline corpus callosum. Cerebellar and callosal surfaces use a 0.6-voxel Gaussian filter, an isosurface at 0.5 and a windowed sinc smoother. VTK quadric decimation reduces closed input meshes. The build checks that every edge in the outer and white surfaces has two incident faces.
-- The 20 deep meshes comprise paired thalami, caudates, putamina, pallida, hippocampi, amygdalae, accumbens areas, ventral diencephalon and lateral ventricles, plus third and fourth ventricles. `VentralDC` includes the hypothalamus and neighbouring tissue. The index makes this broader region searchable under “hypothalamus.” There is no nuclear segmentation or inferred hypothalamic boundary.
-- The nearest dense pial vertex supplies two annotations from `aparc.annot` (Desikan–Killiany) and `aparc.a2009s.annot` (Destrieux). [Region rules](../src/core/regions.js) define groups, hemisphere handling, surface landmarks and voxel codes. A sulcal annotation takes priority when tapping a named sulcus. A lobe label can group multiple gyri. ROI outlines interpolate between vertices.
-- Rostrolateral and dorsolateral prefrontal cortex use frontal pole and middle frontal parcels as landmarks. Anterior insula uses short insular gyri. Brodmann numbers describe approximate relationships. Parcel boundaries cannot establish a reasoning-specific or cytoarchitectonic border.
+- The 20 deep meshes comprise paired thalami, caudates, putamina, pallida, hippocampi, amygdalae, accumbens areas, ventral diencephalon and lateral ventricles, plus third and fourth ventricles. `VentralDC` includes the hypothalamus and neighbouring tissue. These meshes provide muted anatomical context during transparency. They have no functional channels and cannot be selected.
+- The nearest dense pial vertex supplies two annotations from `aparc.annot` (Desikan–Killiany) and `aparc.a2009s.annot` (Destrieux). [Region rules](../src/core/regions.js) define groups, hemisphere handling, surface landmarks and voxel codes. The reasoning viewer uses the Desikan–Killiany codes on both the surface and the sectional volume. The second set of annotations stays in the source meshes for reproducibility. Selection outlines interpolate between vertices.
+- Rostrolateral and dorsolateral prefrontal cortex use frontal pole and middle frontal parcels as landmarks. Parcel boundaries cannot establish a reasoning-specific or cytoarchitectonic border.
 - Baked directional visibility, normals, curvature, color and small changes in surface brightness affect shading only. Positions use 0.01 mm integer increments with node scale 10⁻⁵ metres in the GLBs. Normals use normalized signed bytes. The custom `_ATLAS` attribute holds the two label identifiers, visibility and curvature. `EXT_meshopt_compression` and `KHR_mesh_quantization` reduce transfer size. `assets/anatomy/reference.webp` is a frame of this same renderer.
 
 ### Correspondence checks
@@ -62,7 +62,7 @@ The nearest dense annotation vertex was at most 0.95 mm away. Across the 20 reus
 
 The renderer clips external meshes in atlas coordinates and places a texture at the corresponding voxel centres. Sagittal sections move along x, coronal along z and axial along y. Each slider step is 1 mm. Section colors combine the class key with measured T1 intensity, smooth interpolation and display shading. T1 mode shows masked grayscale intensity. This is MRI-based color coding, without histological or photographic claims. The aggregate template is smooth. Partial-volume effects, mesh reduction and segmentation boundaries can cause small edge discrepancies.
 
-When a region is selected, switching to Section or changing planes seeks the slice with the most matching labeled voxels. Manual positions survive reversal and pending downloads. Picking reads the nearest original label even when the rendered edges are smoothed. The volume has broader cortical parcels than the surface. Individual Destrieux sulci cannot be selected as such in the volume. If the volume fails, the viewer keeps the external anatomy while offering a retry.
+When a region is selected, switching to Section or changing planes seeks the slice with the most matching labeled voxels. Manual positions survive reversal and pending downloads. Picking reads the nearest original label even when the rendered edges are smoothed. A separate nearest-neighbor map carries the simulation channel for each labeled cortical voxel. The T1 slice bypasses that map. If the volume fails, the viewer keeps the external anatomy while offering a retry.
 
 ## Structural pathways
 
@@ -77,13 +77,13 @@ The [HCP842 atlas](https://brain.labsolver.org/hcp_trk_atlas.html) estimates pop
 
 This is an approximate affine comparison of two population references. It lacks subject-specific and nonlinear registration. An [independent discussion of template mapping](https://pubmed.ncbi.nlm.nih.gov/29770530/) describes why this distinction matters.
 
-A seeded sample (842) retains up to 330 streamlines per side of each association or projection bundle and 1,000 callosal streamlines. The eight families are SLF, CC, IFOF, UF, AF, cingulum, ILF and CST. The combined 5,618 streamlines are resampled at 48 equal arc-length positions each. The gzip payload encodes signed little-endian 16-bit coordinates in 0.01 mm units. [Bundle metadata](../assets/pathways/bundles.json) gives offsets and counts. The display draws a deterministic subset, smaller for phone VR. Between 98.38% and 99.86% of sampled points per family land inside the nonzero `aseg` mask. This is a gross plausibility check. It cannot validate streamline endpoints, synapses or connectivity for a participant.
+A seeded sample (842) retains 330 streamlines per hemisphere for each of three association pathways. These are the superior longitudinal (SLF), inferior fronto-occipital (IFOF) and inferior longitudinal (ILF) fasciculi. To reproduce the earlier preparation, the script samples in the original order and then discards all other families. Each of the 1,980 retained streamlines has 48 equal arc-length positions. The gzip payload encodes signed little-endian 16-bit coordinates in 0.01 mm units. [Bundle metadata](../assets/pathways/bundles.json) gives offsets and counts. The display draws a deterministic subset, smaller for phone VR. Between 98.38% and 99.50% of sampled points per family land inside the nonzero `aseg` mask. This is a gross plausibility check. It cannot validate streamline endpoints, synapses or connectivity for a participant.
 
 The amber traveling signals have arbitrary timing, direction and speed. No action potentials, live fMRI or functional connectivity are measured in the viewer. A suggested bundle is a comparison aid. The white-matter finding is never assigned to a tract.
 
 ## Empirical research
 
-[Alexander Berrio’s replication repository](https://github.com/adberrio/analogical-reasoning-fmri-replication) provides the group results and analysis code. The published reference is [Whitaker et al. (2018)](https://doi.org/10.1111/desc.12531). Bibliographic identifiers, titles, journals and years in [the atlas bibliography](../data/references.json) were checked against Europe PMC records. References appear with the relevant structure or tract.
+[Alexander Berrio’s replication repository](https://github.com/adberrio/analogical-reasoning-fmri-replication) provides the group results and analysis code. The published reference is [Whitaker et al. (2018)](https://doi.org/10.1111/desc.12531). Bibliographic identifiers, titles, journals and years in [the bibliography](../data/references.json) were checked against Europe PMC records. References appear with the relevant structure or tract.
 
 In 30 participants the second-level one-sample t-test compared Analogy > Semantic. Inference used whole-brain voxel-level FWE correction. The labels come from Neuromorphometrics.
 
@@ -92,7 +92,7 @@ In 30 participants the second-level one-sample t-test compared Analogy > Semanti
 | Right precuneus | (2, −66, 50) | 7.47 | .003 | 5 voxels |
 | Right cerebral white matter | (38, −66, 36) | 6.86 | .017 | 1 voxel |
 
-The [source of the displayed numbers](../data/evidence.json) preserves the limited scope of the partial replication. The inspected repository includes `SPM_results_table.csv` and code that generates statistical images, but no usable group statistical NIfTI with the necessary transformations into this atlas. Painting a whole parcel as activation would overstate both peaks. In NeuroQuest, gold identifies a selected reference structure. The original [Mango figure](../assets/research/mango_fwe.webp) is the empirical image. Its SHA-256 remains `d5f1944b841a2b332e833cb6351aaea1e6a4dc08883dc98fdc7aa694b4cbf083`.
+The [source of the displayed numbers](../data/evidence.json) preserves the limited scope of the partial replication. The inspected repository includes `SPM_results_table.csv` and code that generates statistical images, but no usable group statistical NIfTI with the necessary transformations into this atlas. Painting a whole parcel as activation would overstate both peaks. Pale ivory identifies the selected anatomical reference. There is no simulation channel for either replication label. The original [Mango figure](../assets/research/mango_fwe.webp) is the empirical image. Its SHA-256 remains `d5f1944b841a2b332e833cb6351aaea1e6a4dc08883dc98fdc7aa694b4cbf083`.
 
 ## Reproduce the scientific assets
 
@@ -106,9 +106,24 @@ sha256sum -c docs/atlas.sha256
 node tests/atlas.test.mjs
 ```
 
-To regenerate one group, append `surfaces`, `sections` or `pathways`. The raw archives are never served. VTK, compression or math library changes may affect byte-level reproducibility. Recheck anatomical correspondence after any regeneration. The opening tree was rendered with Blender 4.3.2. For the brain and callosal stills start the server described in the README and use the same Playwright/Chromium setup as the browser tests.
+To regenerate one group, append `surfaces`, `sections` or `pathways`. The raw archives are never served. VTK, compression or math library changes may affect byte-level reproducibility. Recheck anatomical correspondence after any regeneration. The opening tree was rendered with Blender 4.3.2. For the brain and three-pathway stills start the server described in the README and use the same Playwright/Chromium setup as the browser tests.
 
 ```sh
 blender -b -t 2 -P tools/branches.py -- "$PWD/assets/opening/branches.webp"
 python tools/render_stills.py http://127.0.0.1:4111
 ```
+
+## The participant and stimuli
+
+The [script](../src/core/reasoning.js) uses 25 existing NeuroQuest illustrations from [the original project](https://github.com/adberrio/Neuroquest/tree/bc5c59ddf8103a89796aaf6da9768cc9affc1829). The illustrations are preserved byte for byte. The relations and answers are scripted teaching examples. They are independent of experimental stimulus files, recorded behavior and the participants in the replication. The virtual participant moves her eyes and head, leans toward the pictures and presses a response key. Her movements are scripted.
+
+[The Blender scene](../tools/participant.py) uses a CC0 MakeHuman base mesh to construct the portrait and hand. It renders 25 distinct poses into a single local WebP sheet. The runtime samples the sheet according to the trial clock. To reproduce it with Blender 4.3.2 and FFmpeg with libwebp, use a scratch directory for the source mesh and rendered frames.
+
+```sh
+mkdir -p /tmp/nq-poses
+curl -fL https://raw.githubusercontent.com/makehumancommunity/makehuman/3c701a8e52f09e69922e8b598d23be2d7dfc49e3/makehuman/data/3dobjs/base.obj -o /tmp/nq-poses/base.obj
+blender -b -t 2 -P tools/participant.py -- /tmp/nq-poses/base.obj /tmp/nq-poses $(seq 0 24)
+ffmpeg -i /tmp/nq-poses/pose-%02d.png -vf tile=5x5 -frames:v 1 -c:v libwebp -quality 88 -compression_level 6 /tmp/nq-poses/participant.webp
+```
+
+The scene checks the base mesh SHA-256 against `8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c`. No personal identifiers, participant traces, images or sensor recordings from any study are used for the actor.

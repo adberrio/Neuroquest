@@ -9,11 +9,19 @@ export function cutMaterial() {
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
-    uniforms: { image: { value: null }, size: { value: new T.Vector2() }, gray: { value: false } },
+    uniforms: {
+      territoryMap: { value: null },
+      activity: { value: new Float32Array(14) },
+      image: { value: null },
+      size: { value: new T.Vector2() },
+      gray: { value: false },
+    },
     vertexShader: `varying vec2 xy;
       void main(){xy=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `
       uniform sampler2D image;
+      uniform sampler2D territoryMap;
+      uniform vec2 activity[7];
       uniform vec2 size;
       uniform bool gray;
       varying vec2 xy;
@@ -48,6 +56,10 @@ export function cutMaterial() {
         float delta=length(grad);
         float noise=fract(52.982*fract(dot(floor(xy*size*7.),vec2(.06711,.00583))))-.5;
         color*=1.-.105*delta+.12*edge+.048*noise;
+        int region=int(texture2D(territoryMap,xy).r*255.+.5);
+        vec2 model=activity[region];
+        color=mix(color,vec3(.98,.27,.32),clamp(model.y*.75,0.,.8));
+        color=mix(color,vec3(1.,.72,.22),model.x*.78);
         gl_FragColor=vec4(color,1.);
       }`,
   });

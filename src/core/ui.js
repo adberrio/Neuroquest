@@ -30,6 +30,8 @@ const paths = {
   hide: 'm3 3 18 18m-3-4c-1.7 1.3-3.7 2-6 2-6.6 0-10-7-10-7s1.1-2.5 4-4.6M10 5.2 12 5c6.6 0 10 7 10 7l-1.7 2.4M10 10a3 3 0 0 0 4 4',
   play: 'M6 4v16l13-8L6 4Z',
   pause: 'M8 5v14m8-14v14',
+  nextStage: 'M6 5v14l10-7-10-7ZM19 5v14',
+  previousStage: 'M18 5v14L8 12l10-7ZM5 5v14',
   flip: 'M3 8h17l-4-4M21 16H4l4 4',
   isolate: 'M5 8V5h3m8 0h3v3m0 8v3h-3M8 19H5v-3M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8Z',
   focus:

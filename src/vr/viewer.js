@@ -1,7 +1,9 @@
 import { Anatomy, views, modes, rad, clamp } from '../core/anatomy.js';
 import { Display } from '../core/renderer.js';
 import { planes } from '../core/sectioning.js';
-import { single, displayName } from '../core/regions.js';
+import { lateral, displayName } from '../core/regions.js';
+import { channels } from '../core/reasoning.js';
+import { Screening } from './screen.js';
 import { readJSON } from '../core/assets.js';
 import { readLink, pageLink } from '../core/share.js';
 import {
@@ -22,23 +24,6 @@ import { Targets } from './targets.js';
 function cycle(list, item) {
   return list[(list.indexOf(item) + 1) % list.length];
 }
-const structureOrder = [
-  'hippocampus',
-  'amygdala',
-  'thalamus',
-  'caudate',
-  'putamen',
-  'pallidum',
-  'accumbens',
-  'ventral',
-  'callosum',
-  'lateral-ventricle',
-  'third-ventricle',
-  'fourth-ventricle',
-  'white',
-  'brainstem',
-  'cerebellum',
-];
 const prompts = {
   deep: 'deep anatomy',
   white: 'white matter',
@@ -102,10 +87,13 @@ async function main() {
   ]);
   const book = { regions, paths };
   targets = new Targets(rig, book);
+  const screening = new Screening(rig, book);
+  let lastStage = -1;
   atlas.change(readLink(book, s), { snap: true });
   ready = true;
   $('enter').disabled = $('touch').disabled = false;
   document.fonts.ready.then(() => {
+    screening.key = '';
     targets.update(s);
     dirty();
   });
@@ -182,6 +170,7 @@ async function main() {
     if (!split) other.style.display = 'none';
     else other.style.display = '';
     rig.size(active, split);
+    screening.layout(active);
     targets.group.visible = active;
     targets.brighten();
     targets.update(s);
@@ -213,6 +202,7 @@ async function main() {
     busy = false;
     if (token !== visit) return;
     active = true;
+    lastTime = 0;
     split = motion;
     layout();
     recenter();
@@ -230,6 +220,7 @@ async function main() {
   function exit() {
     ++visit;
     active = false;
+    $('back').href = pageLink('index.html', s);
     split = false;
     pointer = null;
     busy = false;
@@ -295,16 +286,30 @@ async function main() {
       );
       resetSize();
       atlas.change({ opacity: cycle(values, nearest), isolated: false });
-    } else if (id === 'next') {
-      const next = cycle(structureOrder, s.selection);
+    } else if (id === 'region') {
+      const next = cycle(channels, s.selection);
       resetSize();
+      const side = lateral[next] || s.side || 'L';
+      atlas.select(next, side);
       atlas.change({
-        selection: next,
-        side: single.has(next) ? '' : s.side || 'L',
-        opacity: 0.16,
         isolated: false,
-        view: 'home',
+        view: side === 'R' ? 'right' : 'left',
+        ...(s.mode === 'interior' ? { opacity: Math.max(0.3, s.opacity) } : {}),
       });
+    } else if (id === 'zoom') {
+      rig.magnification = cycle([1, 1.32, 1.72, 0.8], rig.magnification);
+      rig.fit();
+      note('Zoom ' + Math.round(rig.magnification * 100) + '%');
+    } else if (id === 'layers') {
+      const layer = cycle([3, 1, 2, 0], Number(s.signals) + 2 * Number(s.bold));
+      atlas.change({ signals: !!(layer & 1), bold: !!(layer & 2) });
+      note(
+        ['Simulations off', 'Neural signals only', 'Simulated BOLD only', 'Both simulations'][
+          layer
+        ],
+      );
+    } else if (['previous', 'next', 'replay'].includes(id)) {
+      atlas.navigate(id);
     } else if (id === 'plane') {
       atlas.setPlane(cycle(Object.keys(planes), s.plane));
     } else if (id === 'more' || id === 'less') {
@@ -314,13 +319,13 @@ async function main() {
     } else if (id === 'path') {
       atlas.change({ tract: cycle(Object.keys(paths), s.tract) });
     } else if (id === 'play') {
-      atlas.change({ playing: !s.playing, signals: true });
+      atlas.change({ playing: !s.playing });
     }
     dirty();
   }
   function pick(x, y) {
     const ray = rig.rayAt(x, y);
-    return targets.hit(ray) || atlas.pick(ray);
+    return targets.hit(ray) || (screening.covers(ray) ? null : atlas.pick(ray));
   }
   function gaze(t) {
     // Harder mesh intersections run at a lower cadence than head tracking.
@@ -328,7 +333,7 @@ async function main() {
     if (!active || t < quietUntil || pointer || document.hidden) return;
     if (t - lastProbe >= 85) {
       const ray = rig.rayAt();
-      hit = targets.hit(ray) || atlas.pick(ray);
+      hit = targets.hit(ray) || (screening.covers(ray) ? null : atlas.pick(ray));
       lastProbe = t;
       if (targets.focus(hit?.command || '')) dirty();
     }
@@ -416,8 +421,12 @@ async function main() {
         k === 'arrowleft' ? step : k === 'arrowright' ? -step : 0,
         k === 'arrowup' ? step : k === 'arrowdown' ? -step : 0,
       );
-    } else if (k === ' ' && s.mode === 'networks' && !e.target.closest('button'))
-      activate({ command: 'play' });
+    } else if (k === ',' || k === '.') atlas.navigate(k === ',' ? 'previous' : 'next');
+    else if (k === '+' || k === '=' || k === '-') {
+      rig.magnification = clamp(rig.magnification * (k === '-' ? 0.83 : 1.2), 0.6, 2);
+      rig.fit();
+      dirty();
+    } else if (k === ' ' && !e.target.closest('button')) activate({ command: 'play' });
     else if (k === '[' || k === ']') {
       if (s.mode === 'section') activate({ command: k === ']' ? 'more' : 'less' });
       else atlas.rotate(k === ']' ? 0.25 : -0.25, 0);
@@ -436,13 +445,14 @@ async function main() {
   });
   prefersReduced.addEventListener?.('change', (e) => {
     atlas.reduced = e.matches;
-    if (e.matches) atlas.change({ playing: false, signals: false }, { snap: true });
+    atlas.change({}, { snap: true });
   });
   function frame(t) {
     if (halted) return;
     requestAnimationFrame(frame);
     if (document.hidden) return;
-    const dt = clamp((t - lastTime) / 1000, 0.001, 0.067);
+    const elapsed = lastTime ? Math.max(0, (t - lastTime) * 0.001) : 0;
+    const dt = clamp(elapsed, 0.001, 0.067);
     lastTime = t;
     if (active) {
       if (rig.camera.quaternion.angleTo(tracking.goal) > 0.00005) {
@@ -454,13 +464,25 @@ async function main() {
       if (targets.fade(t, dt, tracking.active && !atlas.reduced)) dirty();
       session.classList.toggle('tracking', !!tracking.active);
     }
-    const changed = atlas.tick(dt);
+    const changed = atlas.tick(dt, active ? elapsed : 0);
+    if (active) {
+      const f = atlas.moment;
+      if (lastStage !== f.stageIndex) {
+        lastStage = f.stageIndex;
+        targets.update(s);
+        dirty();
+      }
+      if (screening.update(f, s)) dirty();
+    }
     if (changed || draw) {
       rig.render(t);
       draw = false;
     }
   }
   $('back').href = pageLink('index.html', s);
+  $('back').addEventListener('click', () => {
+    $('back').href = pageLink('index.html', s);
+  });
   layout();
   requestAnimationFrame(frame);
 }

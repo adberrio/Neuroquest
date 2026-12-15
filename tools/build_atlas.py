@@ -393,6 +393,9 @@ def pathways():
         assert coverage > 0.88
         if bundle == "CC":
             assert np.mean((pts[:, :, 0].min(1) < 0) & (pts[:, :, 0].max(1) > 0)) > 0.95
+        # Filter after sampling so the seed reproduces the same trajectories.
+        if bundle not in {"SLF", "IFOF", "ILF"}:
+            continue
         meta[bundle] = dict(
             offset=out.tell(), count=len(pts), samples=48, inBrain=round(float(coverage), 4)
         )
@@ -411,5 +414,10 @@ if __name__ == "__main__":
     for file in INPUTS:
         check_file(raw / file)
     with zipfile.ZipFile(raw / "fsaverage-root.zip") as fs_zip:
+        outputs = {"sections": (VOLUME, sections), "surfaces": (ATLAS, surfaces), "pathways": (PATHS, pathways)}
         for step in args.steps:
-            {"sections": sections, "surfaces": surfaces, "pathways": pathways}[step]()
+            if step not in outputs:
+                arg.error(f"Unknown asset group {step!r}. Use surfaces, sections or pathways.")
+            directory, build = outputs[step]
+            directory.mkdir(parents=True, exist_ok=True)
+            build()

@@ -6,7 +6,6 @@ import { deep, displayName } from '../core/regions.js';
 export function commands(s) {
   const isolate = s.selection ? (s.isolated ? 'Restore' : 'Isolate') : 'Whole';
   const tissue = s.opacity === 0 ? 'Cortex off' : Math.round(s.opacity * 100) + '% cortex';
-  const play = s.signals && s.playing ? 'Pause' : 'Play';
   return {
     anatomy: [
       ['left', 'Turn ‹'],
@@ -16,7 +15,7 @@ export function commands(s) {
     ],
     interior: [
       ['opacity', tissue],
-      ['next', 'Structure'],
+      ['region', 'Region'],
       ['isolate', isolate],
       ['view', 'Next view'],
     ],
@@ -28,7 +27,7 @@ export function commands(s) {
     ],
     networks: [
       ['path', 'Pathway'],
-      ['play', play],
+      ['region', 'Region'],
       ['isolate', s.bundleOnly ? 'Restore' : 'Isolate'],
       ['view', 'Next view'],
     ],
@@ -126,24 +125,42 @@ export class Targets {
     const { height: h } = this.rig;
     const w = Math.min(this.rig.width, h * 1.38);
     const scale = Math.min(1, (w / h) * 1.13);
-    const bw = w * 0.208,
-      bh = h * 0.08 * Math.max(0.82, scale);
+    const bw = w * 0.196,
+      bh = h * 0.078 * Math.max(0.72, scale);
     const row = (items, y) =>
       items.forEach(([id, label], i) => {
-        this.place(id, (i - 1.5) * w * 0.222, h * y, bw, bh, label, id === s.mode);
+        this.place(id, (i - 1.5) * w * 0.21, h * y, bw, bh, label, id === s.mode);
       });
     row(
-      modes.map((id, i) => [id, ['Anatomy', 'Interior', 'Section', 'Networks'][i]]),
-      -0.292,
+      [
+        ['previous', 'Previous'],
+        ['play', s.playing ? 'Pause' : 'Play'],
+        ['next', 'Next'],
+        ['replay', 'Replay'],
+      ],
+      -0.263,
     );
-    row(commands(s), -0.39);
+    row(
+      modes.map((id, i) => [id, ['Anatomy', 'Interior', 'Section', 'Networks'][i]]),
+      -0.349,
+    );
+    row(commands(s), -0.435);
+    this.place('zoom', -w * 0.38, -h * 0.06, w * 0.147, bh, 'Zoom');
+    this.place('layers', w * 0.38, -h * 0.06, w * 0.147, bh, 'Layers');
     if (this.rig.split) {
-      this.place('center', -w * 0.354, h * 0.384, w * 0.177, bh, 'Center');
-      this.place('exit', w * 0.354, h * 0.384, w * 0.177, bh, 'Exit');
+      this.place('center', -w * 0.31, h * 0.446, w * 0.161, bh, 'Center');
+      this.place('exit', w * 0.31, h * 0.446, w * 0.161, bh, 'Exit');
     }
-    const main = s.selection ? displayName(this.book.regions, s.selection, s.side) : 'Human brain';
-    let caption =
-      s.mode === 'anatomy' && deep.has(s.selection)
+    const stage = this.rig.atlas.moment.stage;
+    const focus = stage.focus[0];
+    const main = s.selection
+      ? displayName(this.book.regions, s.selection, s.side)
+      : stage.label === 'BOLD'
+        ? 'Delayed BOLD'
+        : this.book.regions[focus].short;
+    let caption = ['precuneus', 'white'].includes(s.selection)
+      ? 'Reference anatomy only'
+      : s.mode === 'anatomy' && deep.has(s.selection)
         ? 'See Interior'
         : views[s.view] || 'Custom view';
     if (s.mode === 'networks')
@@ -156,9 +173,9 @@ export class Targets {
     this.place(
       'label',
       0,
-      h * 0.39,
-      w * (this.rig.split ? 0.493 : 0.74),
-      h * 0.087,
+      h * 0.446,
+      w * (this.rig.split ? 0.45 : 0.72),
+      h * (w / h < 0.72 ? 0.059 : 0.078),
       (s.mode === 'networks' ? this.book.paths[s.tract].name : main) + '\n' + caption,
       false,
       true,

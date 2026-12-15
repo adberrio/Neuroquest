@@ -1,7 +1,7 @@
 import * as T from '../../vendor/three.module.js';
 import { $ } from '../core/ui.js';
 import { clamp } from '../core/anatomy.js';
-import { contains, sideName } from '../core/regions.js';
+import { contains, sideName, supported } from '../core/regions.js';
 import { screenSides } from '../core/sectioning.js';
 
 // Project actual atlas vertices. Estimate occlusion on a small depth grid,
@@ -41,7 +41,7 @@ function points(camera, w, h, ids, selected) {
           s = part.ids[2 * i + 1];
         id = ids.find((key) => contains(key, d, s));
       } else id = part.id;
-      if (!ids.includes(id)) continue;
+      if (!ids.includes(id) || !supported(id, part.side)) continue;
       if (!result.has(id)) result.set(id, []);
       result.get(id).push({ x: x * w, y: y * h, idx, depth: projected.z, side: part.side });
     }
@@ -71,15 +71,11 @@ function points(camera, w, h, ids, selected) {
   return hits;
 }
 
-function targets(s) {
+function targets(s, stage) {
   if (s.mode === 'networks' || s.mode === 'section') return [];
   if (s.selection) return [s.selection];
-  if (s.mode === 'interior' && s.opacity < 0.56)
-    return ['callosum', 'putamen', 'hippocampus', 'thalamus', 'brainstem'];
-  if (s.medialSide) return ['cingulate', 'precuneus', 'frontal', 'cerebellum'];
-  if (s.view === 'superior') return ['frontal', 'postcentral', 'parietal', 'occipital'];
-  if (s.view === 'inferior') return ['orbitofrontal', 'temporal', 'brainstem', 'cerebellum'];
-  return ['frontal', 'parietal', 'temporal', 'cerebellum', 'occipital'];
+  if ((s.mode === 'interior' && s.opacity < 0.56) || s.medialSide) return [];
+  return stage.focus;
 }
 export function annotations(camera, regions, show, choose) {
   const el = $('labels'),
@@ -113,50 +109,33 @@ export function annotations(camera, regions, show, choose) {
     return;
   }
   if (!show) return;
-  const ids = targets(s);
+  const ids = targets(s, atlas.moment.stage);
   if (!ids.length) return;
-  const tall = w < 760 && h > 500,
+  const tall = frame.r - frame.l < 660,
     compact = w < 1050;
   const anchors = points(camera, w, h, ids, s.selection)
-    .filter((p) => p.x > 12 && p.x < w - 12 && p.y > frame.t + 3 && p.y < frame.b - 3)
+    .filter((p) => p.x > frame.l + 8 && p.x < frame.r - 8 && p.y > frame.t + 3 && p.y < frame.b - 3)
     .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
-  let max = tall ? 2 : compact ? 3 : 4;
-  if (h <= 420) max = 2;
-  if (s.mode === 'interior') max = Math.min(3, max);
-  const hits =
-    tall && anchors.length > 2
-      ? [
-          anchors[0],
-          anchors.find((a) => a.id === 'cerebellum' && a.id !== anchors[0].id) || anchors[1],
-        ]
-      : anchors.slice(0, max);
+  const hits = anchors.slice(0, 2);
   if (!hits.length) return;
   const guide = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   guide.setAttribute('aria-hidden', 'true');
   el.append(guide);
   const corners = [[], []];
   hits.sort((a, b) => a.x - b.x);
-  if (hits.length === 4) {
-    // Assign the two leftmost landmarks to the left column. Sort within
-    // each column vertically to avoid crossing leaders after rotation.
-    corners[0].push(...hits.slice(0, 2));
-    corners[1].push(...hits.slice(2));
+  if (hits.length === 2) {
+    corners[0].push(hits[0]);
+    corners[1].push(hits[1]);
   } else {
-    for (const p of hits) {
-      let right = Number(p.x >= w / 2);
-      if (corners[right].length >= (tall ? 1 : 2)) right = 1 - right;
-      corners[right].push(p);
-    }
+    for (const p of hits) corners[Number(p.x >= camera.centerX)].push(p);
   }
-  for (const col of corners) col.sort((a, b) => a.y - b.y);
-  const pad = clamp(w * 0.05, 16, 110);
   const axis = camera.centerY;
   const head = Math.max(frame.t + 24, axis - camera.base * 76);
   const foot = Math.min(frame.b - 24, axis + camera.base * 76);
   for (const [side, list] of corners.entries()) {
     for (const [i, { id, x, y, side: hemi }] of list.entries()) {
       const button = document.createElement('button');
-      const label = regions[id].name;
+      const label = regions[id].short;
       button.textContent = label;
       button.setAttribute(
         'aria-label',
@@ -164,7 +143,7 @@ export function annotations(camera, regions, show, choose) {
       );
       el.append(button);
       const bw = button.offsetWidth;
-      if (bw > w * 0.49) {
+      if (bw > (frame.r - frame.l) * 0.53) {
         button.remove();
         continue;
       }
@@ -173,12 +152,14 @@ export function annotations(camera, regions, show, choose) {
         const span = foot - head;
         midY = i === 0 ? head + span * 0.2 : foot - span * 0.24;
       }
-      const left = side ? w - pad - bw : pad;
+      const left = side
+        ? frame.r - clamp(w * 0.025, 10, 60) - bw
+        : frame.l + clamp(w * 0.016, 10, 42);
       const end = side ? left - 10 : left + bw + 10;
-      if (tall || (compact && Math.abs(x - end) < 50)) {
-        midY = side
-          ? Math.min(frame.b - 21, axis + camera.base * 85 + 22)
-          : Math.max(frame.t + 22, axis - camera.base * 85 - 22);
+      const vertical = tall || compact || Math.abs(x - end) < 95 || x > end === !!side;
+      const above = y < axis || (Math.abs(y - axis) < 8 && !side);
+      if (vertical) {
+        midY = above ? head : foot;
       }
       if (s.mode === 'interior' && midY < frame.t + 56 && !side) midY = frame.t + 62;
       const dir = side ? 1 : -1;
@@ -186,10 +167,14 @@ export function annotations(camera, regions, show, choose) {
         button.remove();
         continue;
       }
-      const ex = tall ? left + bw * 0.5 : end;
-      const ey = tall ? midY + (side ? -20 : 20) : midY;
-      const bend = tall ? ex : x + dir * Math.min(Math.abs(x - ex) * 0.59, Math.abs(y - ey) * 1.35);
-      const by = tall ? ey + (side ? -16 : 16) : ey;
+      // Attach leaders outside the text, even when the parcel projects
+      // directly underneath a label at the outer edge of the viewport.
+      const ex = vertical ? clamp(x, left + bw * 0.17, left + bw * 0.83) : end;
+      const ey = vertical ? midY + (above ? 18 : -18) : midY;
+      const bend = vertical
+        ? ex
+        : x + dir * Math.min(Math.abs(x - ex) * 0.59, Math.abs(y - ey) * 1.35);
+      const by = vertical ? ey + (above ? 1 : -1) * Math.min(17, Math.abs(y - ey) * 0.35) : ey;
       const line = document.createElementNS(guide.namespaceURI, 'polyline');
       const dot = document.createElementNS(guide.namespaceURI, 'circle');
       line.setAttribute('points', [x, y, bend, by, ex, ey].join(' '));

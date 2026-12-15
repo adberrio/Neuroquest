@@ -1,6 +1,6 @@
 import { modes, views, clamp, cutView } from './anatomy.js';
 import { planes } from './sectioning.js';
-import { single } from './regions.js';
+import { lateral } from './regions.js';
 
 export function readLink({ regions, paths }, s) {
   const query = new URLSearchParams(location.search);
@@ -11,7 +11,8 @@ export function readLink({ regions, paths }, s) {
   if (Object.hasOwn(regions, selection)) {
     options.selection = selection;
     const side = query.get('side');
-    if (!single.has(selection) && ['L', 'R'].includes(side)) options.side = side;
+    if (lateral[selection]) options.side = lateral[selection];
+    else if (['L', 'R'].includes(side)) options.side = side;
   }
   const tract = query.get('tract');
   if (Object.hasOwn(paths, tract)) options.tract = tract;
@@ -22,7 +23,9 @@ export function readLink({ regions, paths }, s) {
     const n = Number(query.get(key));
     if (Number.isFinite(n)) options[key] = key === 'position' ? Math.round(n) : clamp(n, 0, 1);
   }
-  for (const key of ['flip', 'playing', 'signals']) {
+  const time = Number(query.get('time'));
+  if (query.has('time') && Number.isFinite(time) && time >= 0) options.time = time;
+  for (const key of ['flip', 'playing', 'signals', 'bold']) {
     if (query.has(key)) options[key] = query.get(key) === 'true';
   }
   const view = query.get('view');
@@ -43,9 +46,12 @@ export function pageLink(file, s) {
     'opacity',
     'flip',
     'signals',
+    'bold',
+    'time',
     'playing',
   ]) {
-    if (s[k] !== '' && s[k] !== 'custom') target.searchParams.set(k, s[k]);
+    if (s[k] !== '' && s[k] !== 'custom')
+      target.searchParams.set(k, k === 'time' ? s.time.toFixed(3) : s[k]);
   }
   return target.href;
 }

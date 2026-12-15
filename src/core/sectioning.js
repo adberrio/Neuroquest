@@ -1,7 +1,7 @@
 import { cutMaterial } from './tissue.js';
 import * as T from '../../vendor/three.module.js';
 import { readJSON, unpack } from './assets.js';
-import { voxel, contains, color } from './regions.js';
+import { voxel, contains, color, territory } from './regions.js';
 
 export const planes = {
   sagittal: {
@@ -73,6 +73,10 @@ function stain(code) {
   if (code === 16) return '#d5a87f';
   return code ? tissue(id) : '#000000';
 }
+const channels = Uint8Array.from({ length: 256 }, (_, code) => {
+  const hit = voxel(code);
+  return hit?.d != null ? territory(hit.d, hit.side) : 0;
+});
 const palette = Array.from({ length: 256 }, (_, code) => {
   const hex = stain(code);
   return [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
@@ -121,6 +125,9 @@ export class Sections {
     this.mesh.geometry.computeBoundingSphere();
     if (this.texture?.image.width !== width || this.texture?.image.height !== height) {
       this.texture?.dispose();
+      this.regions?.dispose();
+      this.regions = new T.DataTexture(new Uint8Array(width * height), width, height, T.RedFormat);
+      this.mesh.material.uniforms.territoryMap.value = this.regions;
       const tex = new T.DataTexture(new Uint8Array(width * height * 4), width, height);
       tex.colorSpace = T.NoColorSpace;
       tex.magFilter = tex.minFilter = T.LinearFilter;
@@ -136,7 +143,7 @@ export class Sections {
         s.selection &&
         (!s.side || s.side === hit.side) &&
         (hit.id === s.selection || (hit.d != null && contains(s.selection, hit.d)));
-      return chosen ? [253, 182, 63] : rgb;
+      return chosen ? [255, 237, 180] : rgb;
     });
     const first = (s.position - origin[axis]) * this.stride[axis];
     for (let j = 0, k = 0; j < height; j++) {
@@ -148,6 +155,7 @@ export class Sections {
         const intensity = this.data[offset],
           code = this.data[offset + 1];
         const rgb = lut[code];
+        this.regions.image.data[k / 4] = channels[code];
         // The chromatic key designates tissue classes. Luminance is
         // modulated by the matching T1, never an invented histology image.
         const du = this.stride[u],
@@ -166,6 +174,7 @@ export class Sections {
       }
     }
     this.texture.needsUpdate = true;
+    this.regions.needsUpdate = true;
   }
   // The plane of greatest labeled area is an anatomical convenience only.
   middle(id, side, plane) {
@@ -210,6 +219,7 @@ export class Sections {
     this.mesh.removeFromParent();
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
+    this.regions?.dispose();
     this.texture?.dispose();
   }
 }

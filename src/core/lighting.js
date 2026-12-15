@@ -6,6 +6,9 @@ import { color } from './regions.js';
 const vertex = `
 attribute vec2 shading;
 attribute float region;
+attribute float territory;
+uniform vec2 activity[7];
+varying vec2 vResponse;
 varying vec2 vShade;
 varying float vMask;
 varying vec3 vNormal;
@@ -16,6 +19,7 @@ void main(){
   vNormal=normalMatrix*normal;
   vShade=shading;
   vMask=region;
+  vResponse=activity[int(territory+.5)];
   vPosition=position;
   vEye=-p.xyz;
   gl_Position=projectionMatrix*p;
@@ -27,6 +31,8 @@ varying float vMask;
 varying vec3 vNormal;
 varying vec3 vEye;
 varying vec3 vPosition;
+varying vec2 vResponse;
+uniform float travel;
 uniform vec3 pigment;
 uniform float opacity;
 uniform float isolate;
@@ -72,7 +78,15 @@ void main(){
     #endif
     float selected=smoothstep(.32,.68,vMask);
     float outline=1.-smoothstep(.018,.09,abs(vMask-.5));
-    base=mix(base,vec3(.97,.72,.31),selected*.91);
+    // The steady ivory selection is independent of the two simulations.
+    base=mix(base,vec3(1.,.91,.72),selected*.81);
+    float blood=clamp(vResponse.y,0.,1.);
+    float drive=clamp(vResponse.x,0.,1.);
+    base=mix(base,vec3(.95,.28,.30),blood*.93);
+    base*=1.+.34*min(vResponse.y,0.);
+    float phase=dot(vPosition,vec3(.103,.19,.122)) - travel*3.9;
+    float front=pow(.5+.5*cos(phase),6.);
+    base=mix(base,vec3(1.,.70,.24),drive*(.57+.37*front));
     vec3 shadow=vec3(.065,.028,.014);
     vec3 rgb=base*light;
     rgb+=shadow*(1.-light);
@@ -81,7 +95,9 @@ void main(){
     rgb+=vec3(.18,.16,.13)*rim*rim*ao;
     rgb+=vec3(.145,.108,.078)*edge*ao;
     rgb+=textureVariation*ao;
-    rgb+=.043*selected+vec3(.2,.13,.032)*outline;
+    rgb+=.045*selected+vec3(.3,.27,.18)*outline;
+    rgb+=vec3(.21,.043,.058)*blood*(.45+.55*ao);
+    rgb+=vec3(.39,.21,.032)*drive*(.42+.58*front)*(.35+.65*ao);
     rgb*=1.-dim*.35*(1.-selected);
     // A single depth-peeled shell. Preserve sulcal contrast and the
     // illuminated silhouette as cortical opacity approaches zero.
@@ -90,7 +106,7 @@ void main(){
       float w=(.36+.59*ao+.98*edge+.3*rim);
       alpha=clamp(opacity*mix(w,1.,opacity),0.,1.);
       alpha=mix(alpha,max(alpha,.8),selected);
-      rgb=mix(rgb,vec3(.97,.71,.36),selected*.18);
+      alpha=clamp(alpha+min(opacity*3.,1.)*(.32*blood+.37*drive)*(1.-alpha),0.,1.);
     }
     gl_FragColor=vec4(rgb,alpha);
   #endif
@@ -108,6 +124,8 @@ export function surfacePair(geometry, id, lite) {
     ghost: { value: 0 },
     cut: { value: new T.Vector4(0, 0, 0, -1) },
     dim: { value: 0 },
+    activity: { value: new Float32Array(14) },
+    travel: { value: 0 },
   };
   const params = { uniforms, vertexShader: vertex, fragmentShader: fragment, side: T.DoubleSide };
   const material = new T.ShaderMaterial({ ...params, defines: lite ? { LITE: 1 } : {} });

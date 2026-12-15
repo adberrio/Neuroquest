@@ -5,16 +5,17 @@ import { surfacePair, applyOpacity } from './lighting.js';
 import {
   names,
   halves,
-  single,
+  supported,
+  lateral,
+  territory,
   contains,
   surfaceRegion,
   deep,
   cortical,
   medial,
-  hidden,
-  ventral,
 } from './regions.js';
 import { Sections, clipPlane, clipped, planes } from './sectioning.js';
+import { Reasoning, cycle } from './reasoning.js';
 import { Networks, suggested } from './networks.js';
 
 export const modes = ['anatomy', 'interior', 'section', 'networks'];
@@ -63,8 +64,10 @@ export function initialState(reduced = false) {
     mri: false,
     tract: 'all',
     bundleOnly: false,
-    signals: !reduced,
-    playing: !reduced,
+    signals: true,
+    bold: true,
+    playing: true,
+    time: 0,
   };
 }
 
@@ -72,6 +75,11 @@ function createPart(src, lite) {
   const { name, geometry } = src;
   const id = names[name.split('_')[0]];
   const side = halves(name);
+  const slots = new Uint8Array(geometry.attributes.position.count);
+  if (id === 'hemisphere') {
+    for (let i = 0; i < slots.length; i++) slots[i] = territory(src.ids[2 * i], side);
+  }
+  geometry.setAttribute('territory', new T.BufferAttribute(slots, 1));
   const pair = surfacePair(geometry, id, lite);
   const item = {
     ...src,
@@ -128,12 +136,10 @@ function visibility(p, s) {
   if (s.mode === 'anatomy') return p.outer ? 1 : 0;
   if (p.id === 'hemisphere') return s.opacity;
   if (p.id === 'white') return p.selected ? 1 : 0;
-  // Keep a chosen nucleus visible through its neighbours while retaining
-  // nearby landmarks. The opacity control still governs the entire cortex.
-  if (deep.has(s.selection) && !p.selected) {
-    if (s.selection === 'white' && !p.outer) return 0;
-    return p.outer ? 0.32 : 0.26;
-  }
+  // The white surface is a broad reference. Keep unrelated deep anatomy
+  // in the background so it never competes with the two simulated layers.
+  if (s.selection === 'white' && !p.selected) return p.outer ? 0.32 : 0;
+  if (!p.outer) return 0.47;
   if (p.id === 'cerebellum' && !p.selected) return 0.35 + 0.65 * s.opacity;
   return 1;
 }
@@ -159,7 +165,8 @@ export class Anatomy {
     this.spin.quaternion.copy(pose('home'));
     this.rotationGoal = this.spin.quaternion.clone();
     this.focusGoal = center.clone();
-    this.signalTime = 0;
+    this.lesson = new Reasoning();
+    this.moment = this.lesson.frame(this.state, reduced);
     this.parts = [];
     this.loaded = new Set();
     this.pending = new Map();
@@ -175,6 +182,8 @@ export class Anatomy {
     if (this.disposed) return;
     this.ready = true;
     this.event('ready');
+    // The anatomy can be used immediately while the illustrative tracts load.
+    this.load('networks').catch(() => {});
     if (!this.lite && !this.loaded.has('detail') && !navigator.connection?.saveData) {
       this.idle = setTimeout(() => this.load('detail').catch(() => {}), 1100);
     }
@@ -234,8 +243,7 @@ export class Anatomy {
   required() {
     const s = this.state;
     if (s.mode === 'section') return ['sections'];
-    if (s.mode === 'networks')
-      return deep.has(s.selection) && s.selection !== 'white' ? ['networks', 'deep'] : ['networks'];
+    if (s.mode === 'networks') return ['networks'];
     if (s.mode === 'interior') return s.selection === 'white' ? ['deep', 'white'] : ['deep'];
     return [];
   }
@@ -245,7 +253,9 @@ export class Anatomy {
   change(patch, { snap = false } = {}) {
     const s = this.state;
     if ('position' in patch || 'selection' in patch || 'mode' in patch) this.findSection = false;
+    if ('time' in patch) this.lesson = new Reasoning(patch.time);
     Object.assign(s, patch);
+    if (s.selection && lateral[s.selection]) s.side = lateral[s.selection];
     if ('view' in patch && s.view !== 'custom') {
       s.medialSide = s.view === 'medial' ? s.side || 'R' : '';
       this.rotationGoal.copy(pose(s.view, s.side || 'R'));
@@ -264,7 +274,6 @@ export class Anatomy {
     else if (s.mode === 'section' || s.medialSide) patch.view = 'home';
     if (mode === 'networks' && s.selection) patch.tract = suggested[s.selection] || 'all';
     if (mode === 'anatomy' && medial.has(s.selection)) patch.view = 'medial';
-    if (mode === 'anatomy' && hidden.has(s.selection)) patch.isolated = true;
     this.resetFocus();
     this.change(patch);
     if (enteringSection) this.locateSection();
@@ -281,7 +290,8 @@ export class Anatomy {
   }
   select(id, side = '', { locate = false } = {}) {
     const s = this.state;
-    if (single.has(id)) side = '';
+    if (id && lateral[id]) side = lateral[id];
+    if (id && !supported(id, side)) return;
     const patch = { selection: id, side, isolated: s.isolated && !!id };
     if (!id) {
       this.resetFocus();
@@ -298,18 +308,7 @@ export class Anatomy {
         patch.opacity = Math.min(0.21, s.opacity);
         patch.view = side === 'R' ? 'right' : side === 'L' ? 'left' : 'home';
       } else {
-        patch.view = medial.has(id)
-          ? 'medial'
-          : ventral.has(id)
-            ? 'inferior'
-            : id === 'cerebellum'
-              ? 'posterior'
-              : id === 'brainstem'
-                ? 'inferior'
-                : side === 'R'
-                  ? 'right'
-                  : 'left';
-        if (hidden.has(id)) patch.isolated = true;
+        patch.view = medial.has(id) ? 'medial' : side === 'R' ? 'right' : 'left';
         if (s.mode === 'interior' && cortical(id)) patch.opacity = 0.85;
       }
       this.resetFocus();
@@ -364,6 +363,7 @@ export class Anatomy {
     }
     this.sections?.update(s);
     this.networks?.update(s);
+    this.animateLesson();
     if (!animate || this.reduced) this.snap();
     this.dirty = true;
   }
@@ -411,7 +411,39 @@ export class Anatomy {
     }
     return b;
   }
-  tick(dt) {
+  // Controls change the single timeline. The specimen's pose, cut, user
+  // selection and focus are entirely independent of the scripted stages.
+  navigate(command) {
+    if (typeof command === 'number') this.lesson.seek(command);
+    else this.lesson.move(command);
+    if (command === 'replay') this.state.playing = true;
+    this.animateLesson();
+    this.event('state', { time: this.state.time });
+  }
+  animateLesson() {
+    const s = this.state;
+    const f = (this.moment = this.lesson.frame(s, this.reduced));
+    s.time = f.time;
+    for (const p of this.parts) {
+      if (p.id !== 'hemisphere') continue;
+      p.uniforms.activity.value = f.values;
+      p.uniforms.travel.value = this.reduced ? 0 : f.time;
+    }
+    if (this.sections) this.sections.mesh.material.uniforms.activity.value = f.values;
+    this.networks?.tick(f, this.reduced);
+    this.dirty = true;
+  }
+  tick(dt, elapsed = dt) {
+    if (this.state.playing && elapsed > 0) {
+      this.lesson.advance(Math.min(cycle, elapsed));
+      const oldFrame = this.moment;
+      const wasDirty = this.dirty;
+      this.animateLesson();
+      // When motion is reduced only the discrete stage snapshot changes.
+      // The film and the timeline can run without redrawing static geometry.
+      if ((!this.state.bold && !this.state.signals) || oldFrame.modelTime === this.moment.modelTime)
+        this.dirty = wasDirty;
+    }
     let draw = this.dirty;
     this.dirty = false;
     const s = this.state,
@@ -434,14 +466,13 @@ export class Anatomy {
         this.updateVisibility(p);
         draw = true;
       }
-    if (s.mode === 'networks' && this.networks && s.playing && s.signals) {
-      this.signalTime += dt;
-      this.networks.tick(this.signalTime);
-      draw = true;
-    }
     return draw;
   }
   pick(ray) {
+    const hit = this.intersect(ray);
+    return hit?.tract || (hit && supported(hit.id, hit.side)) ? hit : null;
+  }
+  intersect(ray) {
     this.root.updateMatrixWorld(true);
     const s = this.renderState || this.state;
     if (s.mode === 'networks') {

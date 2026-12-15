@@ -6,8 +6,20 @@ import { createHash } from 'node:crypto';
 import * as T from '../vendor/three.module.js';
 import { Anatomy, pose, views, cutView } from '../src/core/anatomy.js';
 import { readJSON, readMeshes } from '../src/core/assets.js';
-import { groups, parcels, landmarks, single, voxel } from '../src/core/regions.js';
+import { groups, parcels, lateral, supported, territory, voxel } from '../src/core/regions.js';
 import { planes, clipPlane, clipped, screenSides } from '../src/core/sectioning.js';
+import {
+  channels,
+  frameAt,
+  Reasoning,
+  cycle,
+  duration,
+  stages,
+  trials,
+  response,
+  sample,
+} from '../src/core/reasoning.js';
+import { suggested } from '../src/core/networks.js';
 import { Dwell } from '../src/vr/gaze.js';
 import { orientation } from '../src/vr/motion.js';
 import { ViewerRig } from '../src/vr/stereo.js';
@@ -26,15 +38,25 @@ const near = (x, y, tolerance = 1e-6) =>
   assert.ok(Math.abs(x - y) < tolerance, [x, y].join(' vs '));
 
 test('The complete bibliography resolves and every surface, tract and region has a note', () => {
-  assert.equal(Object.keys(regions).length, 52);
+  assert.deepEqual(new Set(Object.keys(regions)), new Set([...channels, 'precuneus', 'white']));
+  assert.deepEqual(groups['Analogy literature'], channels);
+  assert.deepEqual(Object.keys(suggested).sort(), [...channels].sort());
+  assert.equal(suggested.white, undefined);
+  assert.equal(suggested.precuneus, undefined);
   assert.deepEqual(new Set(Object.values(groups).flat()), new Set(Object.keys(regions)));
-  assert.equal(Object.keys(pathways).length, 9);
+  assert.deepEqual(Object.keys(pathways).sort(), ['IFOF', 'ILF', 'SLF', 'all']);
   for (const [id, x] of Object.entries({ ...regions, ...pathways })) {
+    const empirical = ['precuneus', 'white'].includes(id);
+    if (empirical) {
+      assert.equal(x.function, '', 'No specific function inferred from a peak');
+      assert.equal(x.connections, '', 'No pathway inferred from a peak');
+    }
     for (const key of [
-      'function',
       'reasoning',
       'limits',
-      ...(regions[id] ? ['landmarks', 'atlas', 'location', 'connections'] : ['route']),
+      ...(empirical ? [] : ['function']),
+      ...(regions[id] ? ['landmarks', 'atlas', 'location'] : ['route']),
+      ...(channels.includes(id) ? ['connections'] : []),
     ]) {
       assert.ok(x[key].length > 10, id + ' ' + key);
     }
@@ -145,14 +167,14 @@ test('Each indexed region selects actual geometry on both detail levels', async 
   for (const level of ['surface', 'detail']) {
     await a.load(level);
     for (const id of Object.keys(regions)) {
-      for (const side of single.has(id) ? [''] : ['L', 'R']) {
+      for (const side of lateral[id] ? [lateral[id]] : ['L', 'R']) {
         a.select(id, side, { locate: true });
         const hits = a.parts.filter((p) => p.selected);
         assert.ok(hits.length > 0, id + ' missing ' + side);
         assert.equal(hits.length, 1);
         assert.equal(hits[0].side, side);
         assert.ok(!a.bounds(true).isEmpty());
-        if (parcels[id] || landmarks[id]) {
+        if (parcels[id]) {
           assert.ok(hits[0].geometry.attributes.region.array.some(Boolean));
           assert.equal(hits[0].id, 'hemisphere');
         }
@@ -198,18 +220,19 @@ test('Selection and exact hemisphere persist on mode changes and isolation resto
     assert.equal(s.selection, 'precuneus');
     assert.equal(s.side, 'R');
   }
-  a.select('hippocampus', 'R', { locate: true });
-  const hip = a.parts.find((p) => p.name === 'Hippocampus_R');
+  a.select('white', 'L', { locate: true });
+  const white = a.parts.find((p) => p.name === 'White_R');
   const putamen = a.parts.find((p) => p.name === 'Putamen_R');
   const shell = a.parts.find((p) => p.name === 'Cortex_R');
   assert.equal(s.view, 'right');
-  assert.equal(hip.alpha, 1);
-  assert.ok(putamen.depth.visible && putamen.alpha < 0.5 && putamen.alpha > 0);
-  assert.ok(putamen.mesh.renderOrder < shell.depth.renderOrder);
+  assert.equal(s.side, 'R');
+  assert.equal(white.alpha, 1);
+  assert.equal(putamen.mesh.visible, false);
+  assert.ok(white.mesh.renderOrder < shell.depth.renderOrder);
   a.change({ isolated: true });
   assert.deepEqual(
     a.parts.filter((p) => p.mesh.visible).map((p) => p.name),
-    ['Hippocampus_R'],
+    ['White_R'],
   );
   a.restore();
   assert.equal(a.parts.filter((p) => p.mesh.visible).length, 5);
@@ -258,10 +281,10 @@ test('Three planes, every 1 mm step, two retained sides and same-label deep land
   assert.ok(layer.middle('hippocampus', 'R', 'sagittal') > 0);
   assert.equal(layer.middle('central', '', 'sagittal'), null);
 });
-test('The eight tract geometries are sampled, finite, selectable and pause without advancing', () => {
+test('The three tract geometries are sampled, finite, selectable and pause without advancing', () => {
   a.restore();
   a.mode('networks');
-  assert.equal(a.networks.bundles.length, 8);
+  assert.equal(a.networks.bundles.length, 3);
   for (const b of a.networks.bundles) {
     const p = b.mesh.geometry.attributes.position;
     assert.ok(p.count > 1000);
@@ -275,16 +298,20 @@ test('The eight tract geometries are sampled, finite, selectable and pause witho
     const ray = new T.Raycaster(a.content.localToWorld(point).add(v(0, 0, 150)), v(0, 0, -1));
     assert.equal(a.pick(ray)?.tract, b.id);
   }
+  a.reduced = false;
   a.change({ signals: true, playing: true });
   a.tick(0.05);
-  const t = a.signalTime;
+  const t = s.time;
   assert.ok(t > 0);
+  for (const b of a.networks.bundles) near(b.uniforms.elapsed.value, t / cycle);
   a.change({ playing: false });
   a.tick(0.2);
-  assert.equal(a.signalTime, t);
+  assert.equal(s.time, t);
   a.change({ playing: true, signals: false });
   a.tick(0.2);
-  assert.equal(a.signalTime, t);
+  near(s.time, t + 0.2);
+  for (const b of a.networks.bundles) assert.equal(b.uniforms.drive.value, 0);
+  a.reduced = true;
 });
 test('Dwell cancels on departure, latches once and rejects stale frames', () => {
   const d = new Dwell(1);
@@ -322,4 +349,164 @@ test('Sensor conventions, invalid samples and stereo parallax around a 2.45 m fo
   near(eyeAt(633, 2.45), 0);
   assert.ok(eyeAt(211, 2.1) < eyeAt(633, 2.1));
   a.dispose();
+});
+
+test('Each stage has an explanation and a literature source independent of the peak labels', () => {
+  for (const stage of stages) {
+    assert.ok(stage.explanation.length > 80);
+    const paper = refs[stage.reference];
+    assert.equal(paper.pmid, stage.reference);
+    assert.match(paper.doi, /^10\./);
+    assert.ok(stage.focus.every((key) => channels.includes(key)));
+  }
+});
+
+test('The script owns all four solutions, picture assets, responses and trial transitions', async () => {
+  assert.equal(trials.length, 4);
+  assert.deepEqual(
+    stages.map((s) => s.label),
+    ['Observe', 'Retrieve', 'Map', 'Select', 'BOLD'],
+  );
+  const answers = ['foot', 'paper', 'bottle', 'account'];
+  const assets = new Set(['participant']);
+  for (const [i, t] of trials.entries()) {
+    assert.equal(t.pictures.length, 3);
+    assert.equal(t.options.length, 4);
+    assert.notEqual(t.answer, t.foil);
+    for (const id of [...t.pictures, ...t.options]) assets.add(id);
+    const start = i * duration;
+    for (const [j, stage] of stages.entries()) {
+      const f = frameAt(start + stage.start);
+      assert.equal(f.stageIndex, j);
+      assert.equal(f.trialIndex, i);
+      assert.equal(f.answer, answers[i]);
+      assert.equal(f.chosen, j >= 3);
+      assert.ok(f.caption.length > 20);
+      assert.ok(stage.focus.every((k) => channels.includes(k)));
+      if (j === 3) assert.equal(f.pose, 24, 'key down at the scripted response');
+    }
+    const before = frameAt(start + stages[3].start - 0.2);
+    assert.ok(!before.chosen && before.pose < 24);
+    assert.ok(frameAt(start + duration - 0.01).chosen);
+    const next = frameAt(start + duration);
+    assert.ok(!next.chosen && next.pose === 0);
+    assert.equal(next.trialIndex, (i + 1) % trials.length);
+  }
+  for (const id of assets) {
+    const data = await readFile(new URL('../assets/analogies/' + id + '.webp', import.meta.url));
+    assert.equal(data.toString('ascii', 8, 12), 'WEBP');
+  }
+});
+test('The delayed curve is causal, slower, has a tail and stays within plot bounds', () => {
+  assert.equal(response(-1), 0);
+  assert.equal(response(0), 0);
+  assert.ok(response(5) > 0.99 && response(5) > response(1) && response(15) < 0);
+  for (let n = 0; n <= channels.length; n++) {
+    const max = [-Infinity, -Infinity],
+      peak = [];
+    for (let i = 0; i < duration * 20; i++) {
+      const t = i / 20;
+      for (const k of [0, 1]) {
+        const value = sample(t, n, k);
+        const plotY = 0.83 - value * (n ? 0.74 : 1.06);
+        assert.ok(plotY > 0 && plotY < 1);
+        near(value, sample(cycle + t, n, k));
+        if (value > max[k]) {
+          max[k] = value;
+          peak[k] = t;
+        }
+      }
+    }
+    assert.ok(peak[1] > peak[0], 'regional BOLD peaks after the input in ' + n);
+    assert.ok(max[0] > 0.45 && max[1] > 0.6);
+  }
+  assert.ok(sample(16, 0, 1) > sample(16, 0, 0) + 0.25);
+  for (const t of [0, 7, 12, 20, 62, 83.98]) {
+    for (const layer of [0, 1])
+      near(
+        sample(t, 0, layer),
+        channels.reduce((sum, _, i) => sum + sample(t, i + 1, layer), 0) / channels.length,
+      );
+  }
+});
+test('Only the six literature landmarks can receive a simulated time course', () => {
+  for (const side of ['L', 'R']) {
+    for (let code = 0; code < 50; code++) {
+      const id = channels.find(
+        (k) => parcels[k].includes(code) && (!lateral[k] || lateral[k] === side),
+      );
+      assert.equal(territory(code, side), id ? channels.indexOf(id) + 1 : 0);
+    }
+    assert.equal(territory(25, side), 0);
+    for (const key of ['hippocampus', 'thalamus', 'amygdala', 'hemisphere', 'cerebellum', 'motor'])
+      assert.ok(!supported(key, side));
+  }
+  for (const key of ['precuneus', 'white']) assert.ok(!supported(key, 'L') && supported(key, 'R'));
+  const lesson = new Reasoning(7);
+  for (const signals of [false, true])
+    for (const bold of [false, true]) {
+      const f = lesson.frame({ signals, bold });
+      near(f.values[0], 0);
+      near(f.values[1], 0);
+      for (let i = 1; i <= channels.length; i++) {
+        near(f.values[i * 2], signals ? sample(f.time, i) : 0);
+        near(f.values[i * 2 + 1], bold ? sample(f.time, i, 1) : 0);
+      }
+    }
+});
+test('Seeking, replay and layer switches preserve camera, cut, region and paused state', async () => {
+  const atlas = new Anatomy({ lite: true, reduced: true });
+  const s = atlas.state;
+  await Promise.all(['surface', 'networks', 'sections'].map((k) => atlas.load(k)));
+  atlas.select('ifg', 'L');
+  atlas.mode('section');
+  atlas.change({ position: -38, opacity: 0.33, time: 4, playing: false });
+  atlas.rotate(0.5, 0.25);
+  const angle = atlas.rotationGoal.clone();
+  const verify = () => {
+    assert.equal(s.position, -38);
+    assert.equal(s.selection, 'ifg');
+    assert.equal(s.side, 'L');
+    assert.equal(s.opacity, 0.33);
+    assert.equal(s.mode, 'section');
+    near(atlas.rotationGoal.angleTo(angle), 0);
+    assert.equal(atlas.sections.mesh.material.uniforms.activity.value, atlas.moment.values);
+    for (const p of atlas.parts.filter((p) => p.id === 'hemisphere'))
+      assert.equal(p.uniforms.activity.value, atlas.moment.values);
+  };
+  for (const op of ['previous', 'previous', 'next', 'next-trial', 'back-trial', 3, 0, 4]) {
+    atlas.navigate(op);
+    const start = s.time;
+    assert.equal(s.playing, false);
+    atlas.tick(1 / 60, 8.5);
+    near(s.time, start);
+    verify();
+  }
+  atlas.navigate('replay');
+  assert.ok(s.playing);
+  near(s.time % duration, 0);
+  atlas.tick(0.01, 12);
+  verify();
+  assert.equal(atlas.moment.pose, 24);
+  assert.equal(atlas.moment.answer, 'foot');
+  atlas.change({ bold: false, signals: false });
+  assert.ok(atlas.moment.values.every((v) => v === 0));
+  verify();
+  atlas.dispose();
+});
+test('Reduced motion uses static stage snapshots while the story advances and loops', () => {
+  const r = new Reasoning();
+  const get = () => r.frame({ signals: true, bold: true }, true);
+  const a = get();
+  r.advance(2.25);
+  const b = get();
+  assert.equal(a.modelTime, b.modelTime);
+  assert.equal(a.pose, b.pose);
+  r.seek(3, 3);
+  assert.equal(get().pose, 24);
+  r.move('next');
+  r.move('next');
+  assert.equal(r.time, 0);
+  r.move('previous');
+  assert.equal(r.time, 3 * duration + stages.at(-1).start);
 });

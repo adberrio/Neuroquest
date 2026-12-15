@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#11100f">
-  <title>NeuroQuest — The Architecture of Thought</title>
-  <meta name="description" content="An immersive exploration of the anatomical and neural foundations of human reasoning. Explore an MRI-derived brain, make virtual sections and trace white-matter pathways.">
+  <title>NeuroQuest — Analogical reasoning</title>
+  <meta name="description" content="Follow a virtual participant through picture analogies. Explore an MRI-derived brain, two simulated signals and separate fMRI replication results.">
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles/theme.css">
   <link rel="stylesheet" href="styles/web.css">
   <link rel="stylesheet" href="styles/opening.css">
+  <link rel="stylesheet" href="styles/story.css">
 </head>
 <body>
   <div id="app">
@@ -23,7 +24,7 @@
       </button>
       <nav class="modes" aria-label="Exploration mode">
         <button data-mode="anatomy" aria-pressed="true" data-tip="Surface anatomy · 1"><i data-icon="anatomy"></i>Anatomy</button>
-        <button data-mode="interior" aria-pressed="false" data-tip="Structures beneath the cortex · 2"><i data-icon="interior"></i>Interior</button>
+        <button data-mode="interior" aria-pressed="false" data-tip="Cortical transparency · 2"><i data-icon="interior"></i>Interior</button>
         <button data-mode="section" aria-pressed="false" data-tip="Cut through the MRI atlas · 3"><i data-icon="section"></i>Section</button>
         <button data-mode="networks" aria-pressed="false" data-tip="White-matter pathways · 4"><i data-icon="networks"></i>Networks</button>
       </nav>
@@ -34,14 +35,56 @@
       </div>
     </header>
 
-    <main id="stage" aria-label="Interactive neuroanatomy">
-      <canvas id="brain" tabindex="0" aria-label="3D brain. Drag or use arrow keys to rotate. Use plus and minus to zoom. Press S to find a structure."></canvas>
+    <main id="stage" aria-label="Interactive brain during analogical reasoning">
+      <canvas id="brain" tabindex="0" aria-label="3D brain with simulated activity. Drag or use arrow keys to rotate. Use plus and minus to zoom. Press S to find a region."></canvas>
       <div id="labels"></div>
       <div id="hover" hidden></div>
       <div id="loading" role="status">Loading MRI anatomy…</div>
       <div id="problem" hidden role="alert"><span></span><button>Retry</button></div>
       <aside id="source-line" aria-live="polite" hidden></aside>
     </main>
+
+    <section id="story" aria-label="Scripted analogy demonstration">
+      <span class="eyebrow mini" id="mini"></span>
+      <div class="trial-head">
+        <div><span class="eyebrow">Virtual participant</span><h1>Analogical reasoning</h1></div>
+        <div class="trial-navigator" role="group" aria-label="Analogy">
+          <button class="icon" data-step="back-trial" aria-label="Previous analogy" data-tip="Previous analogy"><i data-icon="left" data-size="17"></i></button>
+          <span id="trial-count"></span>
+          <button class="icon" data-step="next-trial" aria-label="Next analogy" data-tip="Next analogy"><i data-icon="next" data-size="17"></i></button>
+        </div>
+      </div>
+      <div id="film-frame"><canvas id="film" role="img" aria-label="The virtual participant watches a set of pictures." width="1000" height="465"></canvas></div>
+      <div class="script" aria-live="off">
+        <h2 id="phase"></h2>
+        <p id="narration"></p>
+        <p id="process"></p><p id="brief"></p>
+      </div>
+      <div id="simulation">
+        <div class="trace-head">
+          <button id="model-info" aria-label="About the simulation" data-tip="How the two simulations work"><span class="eyebrow">Simulation</span><i data-icon="info" data-size="14"></i></button>
+          <span id="trace-location">Network mean</span>
+        </div>
+        <div class="trace-view">
+          <canvas id="trace" role="img" aria-label="Illustrative neural activity and the slower, delayed simulated BOLD response over the last 21 model seconds, in relative units."></canvas>
+          <span id="layers-off" hidden>Both layers off</span>
+        </div>
+        <div class="layer-keys" role="group" aria-label="Simulation layers">
+          <button id="signals" aria-pressed="true" data-tip="Toggle simulated neural communication"><span></span>Neural signals</button>
+          <button id="bold" aria-pressed="true" data-tip="Toggle the delayed simulated blood oxygenation response"><span></span>BOLD response</button>
+        </div>
+      </div>
+    </section>
+    <nav id="transport" aria-label="Demonstration playback">
+      <div class="playback">
+        <button id="play" class="icon" aria-label="Pause demonstration" data-tip="Pause demonstration · Space"><i data-icon="pause"></i></button>
+        <button class="icon" data-step="replay" aria-label="Replay this analogy" data-tip="Replay this analogy"><i data-icon="reset"></i></button>
+        <button class="icon" data-step="previous" aria-label="Previous stage" data-tip="Previous stage"><i data-icon="previousStage"></i></button>
+        <button class="icon" data-step="next" aria-label="Next stage" data-tip="Next stage"><i data-icon="nextStage"></i></button>
+      </div>
+      <div id="chapters" role="group" aria-label="Jump to stage"></div>
+      <button id="findings" aria-label="Study findings" data-tip="Original Mango figure and replication peaks"><i data-icon="catalog" data-size="18"></i><span>Study findings</span></button>
+    </nav>
 
     <div class="lower chrome" id="lower">
       <div class="context" id="context" hidden>
@@ -76,11 +119,6 @@
             <button class="icon" id="tract-info" data-tip="About this pathway" aria-label="Pathway information"><i data-icon="info" data-size="18"></i></button>
             <button class="icon" id="one-tract" aria-label="Isolate pathway" data-tip="Isolate pathway"><i data-icon="isolate"></i></button>
           </div>
-          <span class="divider"></span>
-          <div class="row">
-            <button id="signals" aria-pressed="true"><i data-icon="signal"></i>Signals</button>
-            <button id="play" class="icon" aria-label="Pause signals" data-tip="Pause signals"><i data-icon="pause" data-size="18"></i></button>
-          </div>
         </section>
       </div>
       <div class="tools">
@@ -91,7 +129,7 @@
           <div class="popover panel" id="views" hidden aria-label="Anatomical viewpoints"></div>
         </div>
         <div class="discovery panel">
-          <button id="browse" aria-label="Structures" aria-expanded="false" aria-controls="index" data-tip="Find a structure · S"><i data-icon="search" data-size="18"></i><span>Structures</span></button>
+          <button id="browse" aria-label="Regions" aria-expanded="false" aria-controls="index" data-tip="Find a region · S"><i data-icon="search" data-size="18"></i><span>Regions</span></button>
           <span class="divider"></span>
           <button id="label-toggle" aria-label="Labels" aria-pressed="true" data-tip="Show or hide anatomical labels · L"><i data-icon="tag" data-size="18"></i><span>Labels</span></button>
         </div>
@@ -104,14 +142,10 @@
       </div>
     </div>
     <button id="restore" class="quiet-button chrome" hidden><i data-icon="reset" data-size="16"></i>Whole brain</button>
-    <button id="wake" class="panel" aria-label="Show controls" hidden><i data-icon="sliders" data-size="18"></i>Show controls</button>
     <aside id="index" class="panel drawer" aria-labelledby="index-title" hidden>
-      <div class="drawer-top"><h2 id="index-title">Structures</h2><button class="icon" id="index-close" aria-label="Close structures"><i data-icon="x"></i></button></div>
-      <label class="find"><i data-icon="search" data-size="18"></i><input id="find" type="search" placeholder="Find a region or landmark" aria-label="Find a region or landmark" autocomplete="off"></label>
-      <div class="cluster sides" role="group" aria-label="Hemisphere">
-        <button data-side="L">Left</button><button data-side="">Both</button><button data-side="R">Right</button>
-      </div>
-      <div id="list" class="scroll" tabindex="0" aria-label="Structure list"></div>
+      <div class="drawer-top"><h2 id="index-title">Regions</h2><button class="icon" id="index-close" aria-label="Close regions"><i data-icon="x"></i></button></div>
+      <label class="find"><i data-icon="search" data-size="18"></i><input id="find" type="search" placeholder="Find a reasoning region" aria-label="Find a reasoning region" autocomplete="off"></label>
+      <div id="list" class="scroll" tabindex="0" aria-label="Reasoning regions"></div>
     </aside>
     <aside id="reading" class="panel drawer" aria-label="Scientific notes" hidden>
       <div class="drawer-top"><span class="eyebrow" id="kind"></span><button class="icon" id="read-close" aria-label="Close information"><i data-icon="x"></i></button></div>
@@ -123,24 +157,45 @@
     <div role="tooltip" id="tooltip" hidden></div>
   </div>
 
+  <dialog id="model" class="panel" aria-labelledby="model-title">
+    <form method="dialog"><button class="icon close" aria-label="Close simulation notes"><i data-icon="x"></i></button></form>
+    <div class="scroll">
+      <span class="eyebrow">Educational simulation</span>
+      <h2 id="model-title">Two ways to follow the task</h2>
+      <p>These colors and curves are illustrations. The virtual participant, her responses and all timings are scripted. The stages can overlap in the brain. fMRI cannot establish the sequence shown here.</p>
+      <h3 id="model-stage"></h3>
+      <p><span id="model-example"></span> <a target="_blank" rel="noopener" id="model-source"></a></p>
+      <h3 class="gold">Neural communication</h3>
+      <p>Gold ripples illustrate local neural activity. Moving points follow example HCP842 streamlines projected through the surface. Direction, speed and intensity are illustrative. Open Networks to see the full paths.</p>
+      <h3 class="rose">Simulated BOLD response</h3>
+      <p>Neural activity can change local blood flow and oxygenation. The blood oxygen level dependent (BOLD) signal in fMRI reflects this response indirectly. Here a broad response peaking about five seconds after a brief input turns tissue rose. It can persist after the choice and dip below baseline. Real responses vary across people and regions.</p>
+      <p>The plot shows 21 seconds of model time, ending at the right, in relative units. It averages six literature-based regions. Each trial can begin with a fading response from the preceding trial in the loop. Inspect one of those regions to follow its own curves. Pale ivory marks your anatomical selection. The two replication labels have no simulated time course.</p>
+      <h3>The task and the evidence</h3>
+      <p>In the original picture task, three objects and four choices appeared together. An analogy required finding the choice that preserved a relationship. The semantic condition required a familiar associate for one object. These new examples use NeuroQuest illustrations and slower pacing.</p>
+      <p><a href="https://doi.org/10.1111/desc.12531" target="_blank" rel="noopener">Whitaker et al. (2018)</a> found activity shared by both conditions. The task comparison also differed in visual demands. The group replication measured a contrast across trials. It supplied no stage timings or connectivity estimates.</p>
+      <p>Read about <a href="https://pubmed.ncbi.nlm.nih.gov/27012301/" target="_blank" rel="noopener">analogy tasks across studies</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/35297092/" target="_blank" rel="noopener">reasoning processes</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/22366081/" target="_blank" rel="noopener">hemodynamic variability</a>.</p>
+      <div class="actions"><button id="model-study">See the empirical findings <i data-icon="arrow" data-size="16"></i></button></div>
+    </div>
+  </dialog>
   <dialog id="guide" class="panel" aria-labelledby="guide-title">
     <form method="dialog"><button class="icon close" aria-label="Close guide"><i data-icon="x"></i></button></form>
     <div class="scroll">
       <span class="eyebrow">NeuroQuest 2.0</span>
       <h1 id="guide-title">The Architecture of Thought</h1>
-      <p>How can a familiar relationship help us understand a new one? Explore the regions and pathways that work together when we reason.</p>
+      <p>Follow a virtual participant as she solves four picture analogies. The film runs automatically. Pause, replay an analogy or jump between stages as you explore the brain.</p>
       <div class="actions"><button id="replay"><i data-icon="play" data-size="16"></i>Play introduction</button><button id="study-link">Study findings <i data-icon="arrow" data-size="16"></i></button></div>
-      <h3>Explore the atlas</h3>
-      <p>Drag the brain to rotate. Pinch or scroll to zoom. Select the surface, a label or an entry in Structures. Use the view menu to inspect a different side. Medial view hides one hemisphere.</p>
-      <p><b>Interior</b> reveals deeper anatomy. Use the opacity slider, then select a structure to isolate it or move closer.</p>
+      <p>The gold neural signals and rose BOLD response are educational simulations. The stage labels summarize ideas from published studies. <button id="guide-model">How the simulations work</button></p>
+      <h3>Explore while she reasons</h3>
+      <p>Drag the brain to rotate. Pinch or scroll to zoom. Select a highlighted area, a label or an entry in Regions to read the evidence. Use the view menu to inspect a different side. Medial view hides one hemisphere.</p>
+      <p><b>Interior</b> reveals deeper anatomy. Use the opacity slider, then select a region to isolate it or move closer.</p>
       <p><b>Section</b> cuts the same MRI template along three planes. The slider measures millimetres from the surface RAS origin. A and P indicate anterior and posterior. L and R indicate anatomical left and right. The letters disappear on free rotation. Reverse the visible side or inspect a single slice. T1 shows the masked MRI in grayscale.</p>
       <p><b>Networks</b> shows sampled tractography. Choose a bundle to inspect its course. Gold signals are an illustration. They carry no measured direction, timing or activity.</p>
       <details><summary>Keyboard shortcuts</summary>
         <dl class="keys">
           <dt>1 – 4</dt><dd>Change mode</dd><dt>Arrows</dt><dd>Rotate brain</dd>
           <dt>+ / −</dt><dd>Zoom</dd><dt>R</dt><dd>Reset view</dd>
-          <dt>S / L</dt><dd>Find a structure / Toggle labels</dd><dt>[ / ]</dt><dd>Move cut or change opacity</dd>
-          <dt>Space</dt><dd>Pause or resume signals</dd><dt>F / ?</dt><dd>Full screen / Guide</dd><dt>Esc</dt><dd>Close or clear selection</dd>
+          <dt>S / L</dt><dd>Find a region / Toggle labels</dd><dt>[ / ]</dt><dd>Move cut or change opacity</dd>
+          <dt>Space</dt><dd>Pause or resume the demonstration</dd><dt>, / .</dt><dd>Previous / next stage</dd><dt>F / ?</dt><dd>Full screen / Guide</dd><dt>Esc</dt><dd>Close or clear selection</dd>
         </dl>
       </details>
       <details><summary>Anatomy, evidence and credits</summary>
@@ -172,7 +227,7 @@
     <h1>NeuroQuest</h1><p>Interactive 3D is unavailable.</p>
     <button>Retry 3D</button> <a href="credits.html">Sources and terms</a></div>
   </section>
-  <noscript>Enable JavaScript to explore the 3D atlas. <a href="assets/anatomy/reference.webp">View static MRI anatomy</a></noscript>
+  <noscript>Enable JavaScript to explore the interactive brain. <a href="assets/anatomy/reference.webp">View static MRI anatomy</a></noscript>
   <script type="module" src="src/core/boot.js"></script>
 </body>
 </html>

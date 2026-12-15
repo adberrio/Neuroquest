@@ -21,6 +21,15 @@ def smoke(browser, name, base):
     page.wait_for_function("""() => document.querySelector("#loading").hidden ||
                              !document.querySelector("#fallback").hidden""")
     assert page.locator("#fallback").is_hidden(), "Enable WebGL 2 in this engine"
+    page.wait_for_selector("#chapters button")
+    page.locator("#play").click()
+    page.locator("#chapters button").nth(3).click()
+    assert "She selects" in page.locator("#narration").inner_text()
+    assert page.locator("#trace").evaluate("c=>c.width>0 && c.height>0")
+    page.locator("#bold").click()
+    assert page.locator("#bold").get_attribute("aria-pressed") == "false"
+    page.locator("#bold").click()
+    print(f"PASS {name} automatic choice, stage seek and layers", flush=True)
     for mode in ["anatomy", "interior", "section", "networks"]:
         page.mouse.move(18, 12)
         page.locator(f"button[data-mode={mode}]").click()
@@ -40,6 +49,7 @@ def smoke(browser, name, base):
     page.locator("#vr.split").wait_for()
     assert page.locator(".reticle:visible").count() == 2
     assert page.locator("#fallback").is_hidden()
+    page.wait_for_function("document.querySelector('#description').textContent.includes('Simulation')")
     page.locator("#space").screenshot()
     # WebKit may consume Escape to leave native full screen. Test the in-view Exit button.
     page.locator(".exit:visible").first.click()

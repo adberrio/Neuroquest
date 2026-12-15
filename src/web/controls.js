@@ -48,36 +48,38 @@ function tips() {
 export function controls({ atlas, camera, book, replay, layout, relabel }) {
   const s = atlas.state,
     app = $('app');
-  let side = '',
-    reading = '',
+  let reading = '',
     studyOpen = false,
     lastFocus = null;
-  let previousOpacity = 0.25,
-    idle;
+  let previousOpacity = 0.25;
   const status = (msg) => ($('announcement').textContent = msg);
   const menu = (value) => {
     $('views').hidden = !value;
     expanded($('view'), value);
   };
+  // Watching the demonstration softens the surrounding chrome only.
+  // The first touch always works, including after a long hands-free interval.
+  let restTimer;
   function wake() {
-    clearTimeout(idle);
-    $('wake').hidden = true;
-    app.classList.remove('idle');
-    idle = setTimeout(() => {
+    clearTimeout(restTimer);
+    app.classList.remove('resting');
+    if (!s.playing || atlas.reduced) return;
+    restTimer = setTimeout(() => {
       if (
+        !s.playing ||
+        atlas.reduced ||
         app.hasAttribute('data-drawer') ||
         !$('views').hidden ||
         document.querySelector('dialog[open]') ||
         !$('opening').hidden ||
-        document.activeElement?.matches('button:focus-visible, input,select,a:focus-visible') ||
+        !$('problem').hidden ||
         $('brain').classList.contains('drag') ||
-        !$('problem').hidden
+        document.activeElement?.matches('input,select,:focus-visible')
       )
         return;
-      app.classList.add('idle');
-      $('wake').hidden = false;
+      app.classList.add('resting');
       $('hover').hidden = true;
-    }, 11000);
+    }, 8500);
   }
   function labels() {
     const btn = $('label-toggle');
@@ -127,7 +129,7 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
     if (keyboard) text.focus({ preventScroll: true });
   }
   function choose(id, hemi = '', locate = false, study = false, keyboard = false) {
-    studyOpen = study;
+    studyOpen = study || ['precuneus', 'white'].includes(id);
     camera.reset(false);
     if (locate && (s.mode === 'section' || s.mode === 'networks')) {
       if (study) atlas.mode('anatomy');
@@ -175,14 +177,15 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
   function changeOpacity(n) {
     atlas.change({ opacity: clamp(n, 0, 1), isolated: false }, { snap: true });
   }
-  function toggleSignals() {
-    if (!s.signals || !s.playing) atlas.change({ signals: true, playing: true });
-    else atlas.change({ playing: false });
+  function togglePlayback() {
+    atlas.change({ playing: !s.playing });
+    wake();
   }
-  function updateStudy() {
+  function updateStudy(e) {
     if ($('guide').open) $('guide').close();
-    choose('precuneus', 'R', true, true, true);
-    $('article').querySelector('.study')?.scrollIntoView({ block: 'nearest' });
+    if ($('model').open) $('model').close();
+    choose('precuneus', 'R', true, true, e?.detail === 0);
+    $('article').querySelector('.study')?.scrollIntoView({ block: 'start' });
   }
   function refresh() {
     app.dataset.mode = s.mode;
@@ -237,12 +240,12 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
             ? 'Hide surrounding anatomy'
             : 'Isolate pathway',
       );
-      pressed($('signals'), s.signals);
-      hint($('signals'), s.signals ? 'Disable simulated signals' : 'Enable simulated signals');
-      $('play').disabled = !s.signals;
-      $('play').innerHTML = icon(s.playing ? 'pause' : 'play', 18);
-      hint($('play'), s.playing ? 'Pause signals' : 'Play signals');
     }
+    pressed($('signals'), s.signals);
+    pressed($('bold'), s.bold);
+    $('layers-off').hidden = s.signals || s.bold;
+    $('play').innerHTML = icon(s.playing ? 'pause' : 'play', 20);
+    hint($('play'), (s.playing ? 'Pause' : 'Resume') + ' demonstration · Space');
     const caption = $('source-line');
     caption.hidden = s.mode === 'anatomy';
     const key = (name, color) => '<span style="--swatch:' + color + '">' + name + '</span>';
@@ -258,7 +261,8 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
             key('White', '#ebcc9f') +
             key('CSF', '#73564b') +
             '</div>');
-    if (s.mode === 'interior') caption.innerHTML = '<b>Deep anatomy</b>FreeSurfer · fsaverage';
+    if (s.mode === 'interior')
+      caption.innerHTML = '<b>Cortical transparency</b>FreeSurfer · fsaverage';
     if (s.mode === 'networks')
       caption.innerHTML =
         '<b>HCP842 · Tractography</b>Approximate alignment' +
@@ -294,13 +298,6 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
         layout();
       }),
   );
-  each('[data-side]', (b) => {
-    pressed(b, b.dataset.side === side);
-    b.onclick = () => {
-      side = b.dataset.side;
-      each('[data-side]', (btn) => pressed(btn, btn.dataset.side === side));
-    };
-  });
   $('view').onclick = () => menu($('views').hidden);
   document.addEventListener('pointerdown', (e) => {
     if (!e.target.closest('.view-anchor')) menu(false);
@@ -312,7 +309,14 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
   };
   $('list').onclick = (e) => {
     const item = e.target.closest('[data-region]');
-    if (item) choose(item.dataset.region, side, true, false, e.detail === 0);
+    if (item)
+      choose(
+        item.dataset.region,
+        '',
+        true,
+        ['precuneus', 'white'].includes(item.dataset.region),
+        e.detail === 0,
+      );
   };
   $('selection').onclick = (e) => article('region', true, e.detail === 0);
   $('index-close').onclick = $('read-close').onclick = () => drawer('', true);
@@ -372,7 +376,25 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
     hint($('fullscreen'), document.fullscreenElement ? 'Exit full screen' : 'Full screen');
   });
   $('brand').onclick = $('help').onclick = () => $('guide').showModal();
-  $('study-link').onclick = updateStudy;
+  $('study-link').onclick = $('findings').onclick = $('model-study').onclick = updateStudy;
+  $('model-info').onclick = $('guide-model').onclick = () => {
+    if ($('guide').open) $('guide').close();
+    const { stage, caption } = atlas.moment;
+    const paper = book.refs[stage.reference];
+    $('model-stage').textContent = stage.title;
+    $('model-example').textContent = caption + ' ' + stage.explanation;
+    $('model-source').textContent =
+      paper.authors.split(',')[0].split(' ').slice(0, -1).join(' ') +
+      ' et al. (' +
+      paper.year +
+      ')';
+    $('model-source').href = 'https://doi.org/' + paper.doi;
+    $('model').showModal();
+    $('model').querySelector('.scroll').scrollTop = 0;
+  };
+  $('vr-link').addEventListener('click', () => {
+    $('vr-link').href = pageLink('cardboard.html', s);
+  });
   $('replay').onclick = () => {
     $('guide').close();
     drawer('');
@@ -403,10 +425,11 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
     atlas.change({ bundleOnly: !s.bundleOnly });
     if (reading === 'tract') article('tract', false);
   };
-  $('signals').onclick = () => atlas.change({ signals: !s.signals, playing: !s.signals });
-  $('play').onclick = toggleSignals;
+  $('signals').onclick = () => atlas.change({ signals: !s.signals });
+  $('bold').onclick = () => atlas.change({ bold: !s.bold });
+  $('play').onclick = togglePlayback;
+  each('[data-step]', (button) => (button.onclick = () => atlas.navigate(button.dataset.step)));
   $('problem').querySelector('button').onclick = () => atlas.retry();
-  $('wake').onclick = wake;
   window.addEventListener('keydown', (e) => {
     if (
       e.ctrlKey ||
@@ -437,7 +460,8 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
     else if (k === '?') $('guide').showModal();
     else if (k === '=' || k === '+') $('plus').click();
     else if (k === '-') $('minus').click();
-    else if (k === ' ' && s.mode === 'networks' && !e.target.closest('button,a')) toggleSignals();
+    else if (k === ' ' && !e.target.closest('button,a')) togglePlayback();
+    else if (k === ',' || k === '.') atlas.navigate(k === ',' ? 'previous' : 'next');
     else if (k === '[' || k === ']') {
       const sign = k === '[' ? -1 : 1;
       if (s.mode === 'section') atlas.change({ position: s.position + sign }, { snap: true });
@@ -453,14 +477,13 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
     } else return;
     e.preventDefault();
   });
-  for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'focusin'])
+  for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'focusin', 'click'])
     window.addEventListener(type, wake, { passive: true });
   for (const el of document.querySelectorAll('dialog')) el.addEventListener('close', wake);
   wake();
   refresh();
   return {
     refresh,
-    wake,
     choose,
     choosePath,
     mode,

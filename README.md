@@ -1,81 +1,74 @@
 # NeuroQuest · The Architecture of Thought
 
-An immersive exploration of the anatomical and neural foundations of human reasoning.
+Watch a virtual participant reason through a picture analogy while you explore a three-dimensional brain. She considers alternatives and presses a response key. The highlighted regions and simulated signals change as the demonstration unfolds.
 
 Alexander Berrio · Graduate Institute of Mind, Brain, and Consciousness, Taipei Medical University
 
-[Explore the screenshots](docs/gallery.md) · [Anatomy and research](docs/data.md) · [Architecture](docs/architecture.md) · [Testing](docs/testing.md) · [Sources and terms](BRAIN_MODEL_LICENSE.md)
+[Web and phone screenshots](docs/gallery.md) · [Science and simulation](docs/reasoning.md) · [Technical design](docs/architecture.md) · [Validation](docs/testing.md) · [Data preparation](docs/data.md) · [Sources and licenses](BRAIN_MODEL_LICENSE.md)
 
-![Three-quarter view of the FreeSurfer brain with labels for frontal, temporal and parietal lobes and cerebellum](docs/screenshots/anatomy.jpg)
+![A participant relates a helmet to a head while simulated communication and BOLD responses appear on the brain](docs/screenshots/anatomy.jpg)
 
-## Try the atlas
+## Watch the sequence
 
-This branch contains the complete static site, including prepared models. Clone it or extract the source archive. From the project directory run the following command with Python 3.
+The silent demonstration opens immediately. Four trials play in an 84-second loop. The participant solves all of them automatically. The pictures have no input or scoring behavior.
+
+| Stage | What happens |
+| --- | --- |
+| Observe | Three pictures and four possible completions appear together. |
+| Retrieve | The participant identifies how the first two objects relate. |
+| Map | She considers what would preserve that relation. A familiar associate or a visually similar object can be tempting. |
+| Select | She presses a response key. The selected picture completes the pair. |
+| BOLD | The simulated blood oxygenation response can persist after the choice. The next analogy follows automatically. |
+
+**Gold** depicts illustrative neural communication. **Rose** depicts delayed simulated BOLD. **Pale ivory** marks a selected anatomical reference. The simulation uses overlapping processes, scripted timing and relative units. The colors and moving curves contain no individual recordings. The two replication labels have no modeled time courses.
+
+## Try it locally
+
+This review branch includes the models, pictures, participant, fonts, and client-side dependencies. From the extracted source directory, run the following command with Python 3.
 
 ```sh
 python -m http.server 4111 --bind 127.0.0.1
 ```
 
-Open [the atlas](http://127.0.0.1:4111/) in a current browser. The ES modules and data requests require an HTTP server. The interactive renderer uses WebGL 2, WebAssembly and the browser's gzip decoder. There is no application build step, API key or backend.
+Open [NeuroQuest](http://127.0.0.1:4111/) in a current browser with WebGL 2, WebAssembly and gzip decompression support. The modules and asset requests require HTTP or HTTPS. There is no application build step, API key or backend.
 
-| Local starting point | Things to try |
+| Local link | What to explore |
 | --- | --- |
-| [Anatomy](http://127.0.0.1:4111/index.html#anatomy) | Drag through 360°, pinch or scroll to zoom, tap a landmark, or find either side of a structure in the index. Compare left and right lateral, anterior, posterior, superior, inferior and medial views. |
-| [Interior](http://127.0.0.1:4111/index.html#interior) | Move the cortex slider from 100% to 0%. Pick a hippocampus, focus on it, isolate it and restore the surrounding anatomy. |
-| [Section](http://127.0.0.1:4111/index.html#section) | Move through sagittal, coronal and axial planes in 1 mm steps. Reverse the cut, isolate a slice and compare tissue colors with the underlying T1 MRI. Tap the slice to identify labeled tissue. |
-| [Networks](http://127.0.0.1:4111/index.html#networks) | Choose one of eight tract families. Isolate a bundle, inspect its course and pause or switch off the illustrative signals. |
-| [Study findings](http://127.0.0.1:4111/index.html#study) | Inspect the right precuneus from its medial surface, read the replication results and enlarge the original Mango figure. |
-| [Phone VR](http://127.0.0.1:4111/cardboard.html) | Preview the touch viewer locally. Use a secure HTTPS address on a phone for orientation sensors. |
+| [Demonstration](http://127.0.0.1:4111/) | Pause, replay, step through stages or switch trials. Rotate by dragging. Pinch, scroll or use the zoom keys. Choose any of eight viewpoints. |
+| [Making a choice](http://127.0.0.1:4111/index.html?time=12.15&playing=false) | Inspect the key press and completed pair. Press Play to follow the delayed response. |
+| [Interior](http://127.0.0.1:4111/index.html?mode=interior&time=5) | Adjust opacity or hide the cortex. Select a reasoning region and use Focus or Isolate. |
+| [Section](http://127.0.0.1:4111/index.html?mode=section&plane=coronal&position=-15&time=5) | Move sagittal, coronal and axial planes in 1 mm steps. Reverse the retained side, isolate a slice and view the grayscale T1 image. |
+| [Networks](http://127.0.0.1:4111/index.html?mode=networks&time=9) | Compare the three sampled HCP842 pathways or isolate one. Toggle the signals independently of playback. |
+| [Study findings](http://127.0.0.1:4111/index.html#study) | Examine the original Mango image and both corrected peaks. |
+| [Phone VR](http://127.0.0.1:4111/cardboard.html) | Use single-view touch locally. Phone motion access needs a secure context. |
+| [Optional opening](http://127.0.0.1:4111/index.html?intro=1) | Watch or skip the silent introductory sequence. The guide also offers replay. |
 
-The silent 18.3-second film plays on the first visit in a tab. Skip it, replay it from the **?** guide or open [the introduction](http://127.0.0.1:4111/index.html?intro=1). Mode and study links go directly to the atlas. Reduced motion bypasses the film, suppresses camera transitions and starts with signals off. The guide offers a static title in this setting.
-
-The selection and its side stay with you when you change modes. A selected structure may be hidden by other tissue. Use **Interior**, a medial view or a section to uncover it. With no panel open, the controls recede after 11 seconds. Move the pointer or choose **Show controls** to bring them back.
-
-| Keys | Action |
-| --- | --- |
-| `1` to `4` | Select a visualization mode |
-| Arrow keys, `+`, `−` | Rotate and zoom |
-| `R`, `S`, `L` | Reset the view, search Structures, toggle labels |
-| `[` and `]` | Change opacity or slice position |
-| Space | Pause or play signals in Networks |
-| `F`, `?`, Escape | Toggle full screen, open the guide, close a panel or clear the selection |
+Select a projected label, a relevant parcel on the brain or an entry in **Regions**. The plot follows that region when it has a simulated signal. Otherwise it shows the mean of the six literature-based channels. The **Simulation** button explains the current stage and the two layers, with a link to the relevant study. The **?** guide contains keyboard controls. Space toggles playback when the brain has focus. Comma and period move between stages. A reduced-motion preference replaces continuous movement with discrete stage illustrations.
 
 ## Use a phone viewer
 
-![Stereoscopic anatomy view with the brain centered in each eye, gaze reticles and two short rows of controls](docs/screenshots/vr.jpg)
+1. Open the HTTPS site in a standalone browser tab and tap **Enter VR**. The web and phone viewers share the trial time, playback state, layers, mode and named view.
+2. Sit down, turn sideways, set the gaze dwell time and tap **Start VR**. Allow motion access when prompted. Hold still to establish the center, then place the phone in a compatible viewer.
+3. Look at a control until the ring fills. Look away before using the same control again. Use **Previous**, **Play/Pause**, **Next** and **Replay** to control the film. **Zoom** cycles magnifications. **Layers** cycles both signals, neural signals alone, BOLD alone and both off.
+4. Use the mode row to inspect the brain. The lower row changes with the mode. In Section, change plane, move by 5 mm or flip sides. In Interior, change cortical opacity. A long press in split screen or **Center** recenters the view. **Exit** returns to setup.
+5. **Use touch** requires no motion permission. Drag to rotate in single view. Without sensor access in split screen, drag to look around and tap controls. Stop if uncomfortable.
 
-1. Open the HTTPS site in the phone's browser. Choose **Enter VR** from the atlas to take the current selection with you. Turn the phone sideways and stay seated.
-2. Choose a dwell time from 0.8 to 3 seconds. The default is 1.8 seconds. Tap **Start VR**, allow motion if prompted and hold still while the viewer centers. Fit the phone into a compatible Cardboard-style viewer.
-3. Look at a structure or control until the ring fills. Look away before selecting it again. **Next view** turns the model. **Interior** cycles cortical opacity and deeper structures. **Section** changes plane and advances by 5 mm. **Networks** selects, isolates and animates bundles. Select the active mode again to clear a region.
-4. Use **Center** or hold the screen for at least 750 ms to recenter. Choose **Exit** to return to setup and **Back to atlas** for the detailed notes. Stop if you experience discomfort.
+## Research and limits
 
-If orientation readings are blocked, missing or interrupted, drag and tap on the screen. **Use touch** opens a single view without requesting motion. The headset button toggles split screen in landscape. Full screen depends on the browser. The stationary stereo viewer uses a 63 mm virtual eye separation and a 2.45 m zero-parallax plane. It has no headset-specific lens profile or positional tracking. Test alignment on the intended phone and viewer before classroom use.
+[Whitaker et al. (2018)](https://doi.org/10.1111/desc.12531) compared picture analogy and semantic judgments. The [partial group-level replication](https://github.com/adberrio/analogical-reasoning-fmri-replication) used 30 first-level contrast maps. Whole-brain voxel-level correction yielded a right precuneus peak and a right cerebral white-matter peak. The [study notes](docs/reasoning.md) explain how those results differ from the broader literature and why the animation cannot establish their timing.
 
-## How to read the evidence
+The original [Mango figure](assets/research/mango_fwe.webp) is unchanged. The available results did not include the group statistical volume and transform chain needed for a validated overlay on fsaverage. The two anatomical labels show broad reference structures. The white-matter peak supplies no tract identity. HCP842 streamlines provide approximate structural context.
 
-- **Anatomical reference.** The surfaces, internal segmentation and MRI sections come from FreeSurfer `fsaverage`. The 52 structure entries include landmarks, functions, connections, reasoning, caveats and linked scientific references. A gold selection marks anatomy. It does not measure activation.
-- **Literature.** Reasoning recruits interacting systems. The notes explain where parcel names are only approximate landmarks for a functional concept, including prefrontal regions and anterior insula.
-- **Empirical findings.** The right precuneus and right cerebral white matter entries include [the partial replication](https://github.com/adberrio/analogical-reasoning-fmri-replication) of [Whitaker et al. (2018)](https://doi.org/10.1111/desc.12531). The original group figure and exact corrected peak statistics are preserved. The statistical volume and transformations needed to overlay those peaks are unavailable. No tract is assigned to the white-matter peak.
-- **Structural pathways and simulation.** Sampled HCP842 streamlines show estimated anatomy with approximate alignment between two population templates. The traveling gold signals are an illustration. They provide no timing, causal direction, functional connectivity or live fMRI measurement.
+The virtual participant is fictional. The study did not record her actions or the illustrated region-by-region sequence. The software renders stationary binocular views with a fixed inter-eye distance and no headset-specific optical correction or positional tracking. Physical handset performance, lens alignment and comfort remain to be checked on the intended devices. See the [device checklist](docs/testing.md#physical-phone-checklist).
 
-**Scope and limits.** This atlas supports education and research. Individual localization and clinical decisions require other data. The hypothalamus lies within a broader ventral diencephalon label. No standalone nuclear boundary is available here. The colored sections are MRI-based and the selectable labels vary with the source segmentation. Physical phone and optical comfort checks are still needed. See [validation and open checks](docs/testing.md).
-
-## Deploy a review copy
+## Export and deployment
 
 ```sh
 python tools/export_site.py dist
-python -m http.server 4111 --bind 127.0.0.1 --directory dist
 ```
 
-Choose a new or empty output directory. The exporter copies the HTML, modules, styles, data, fonts, models, libraries, credits, license notices and `.nojekyll`. All runtime URLs are relative, so a subdirectory such as `/Neuroquest/` works. Keep the directory layout and filename case intact.
+Use a new or empty output directory. Serve its contents as static files over HTTPS, retaining the directory structure and license notices. Relative URLs support subdirectory hosting. Serve `.js` as JavaScript, `.json` as JSON, and `.glb` and `.bin.gz` as binary assets. The loader accepts a gzip payload or bytes already decompressed by the HTTP layer. Avoid rewriting missing asset requests to the home page.
 
-- Serve the contents of `dist/` at the root of a separate HTTPS static preview. For GitHub Pages, a separate review repository can serve the exported files from its Pages source directory. The source branch itself also works at the root of a static server.
-- Serve `.js` as JavaScript, `.json` as JSON and `.glb` and `.bin.gz` as binary data. The loader handles gzip files served directly or decompressed through HTTP content encoding. Avoid rewriting missing asset requests to the home page.
-- Open `index.html#study`, `index.html#section` and `cardboard.html` from the deployed path. Check the browser console, the credits and the [device checklist](docs/testing.md#physical-phone-checklist).
-- The review branch is `neuroquest-v2`. The previous quiz, illustrations and all original files remain in [the parent commit](https://github.com/adberrio/Neuroquest/tree/bc5c59ddf8103a89796aaf6da9768cc9affc1829). Keep the existing Pages source and `main` unchanged until review is complete.
+Verify `index.html`, `index.html#study` and `cardboard.html` from the deployed path. The development branch is `neuroquest-v2`. The original project remains available in [the original revision](https://github.com/adberrio/Neuroquest/tree/bc5c59ddf8103a89796aaf6da9768cc9affc1829). The review update leaves `main` and its Pages configuration unchanged.
 
-## Reproduce and maintain
-
-Run `node tests/atlas.test.mjs` with Node 24 and `sha256sum -c docs/atlas.sha256` to verify the packaged atlas. [Browser checks](docs/testing.md) cover desktop, mobile, simulated sensor permissions, gaze, fallback and accessibility. See [data preparation](docs/data.md) for checksums, coordinate transforms and rebuild instructions.
-
-This distribution includes modified FreeSurfer anatomy, HCP842 tractography by Yeh et al. (2018) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the original research figure, credited opening material, locally hosted fonts, Three.js and meshoptimizer. Read [the source-specific terms](BRAIN_MODEL_LICENSE.md) before reuse and retain the notices with copies.
+Run `node tests/atlas.test.mjs` and `sha256sum -c docs/atlas.sha256` to verify the packaged assets and logic. The [browser test instructions](docs/testing.md) cover Chromium, WebKit, Firefox, emulated phone input, accessibility, motion permission, gaze and recovery.

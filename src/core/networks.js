@@ -1,4 +1,5 @@
 import * as T from '../../vendor/three.module.js';
+import { cycle, channels } from './reasoning.js';
 import { readJSON, unpack } from './assets.js';
 
 // The vertices below are *only* resampled HCP842 streamline coordinates.
@@ -26,6 +27,8 @@ uniform vec3 dye;
 uniform float strength;
 uniform float elapsed;
 uniform float animate;
+uniform float overlay;
+uniform float drive;
 varying vec3 vPhase;
 varying float vLight;
 varying float vDepth;
@@ -42,8 +45,17 @@ void main() {
     // Alternate orientation and stagger timing. Neither direction nor speed
     // encodes physiology. All apparent impulses are illustrative.
     float arc=mod(floor(seed*231.),2.) < 1. ? s : 1.-s;
-    float d=abs(fract(arc*.62 - elapsed*(.21+.044*seed) + floor(seed*7.)/7.)-.5);
+    float d=abs(fract(arc*.71 - elapsed*(22.+floor(6.*seed)) + floor(seed*13.)/13.)-.5);
     signal=(.64*exp(-d*d*1450.)+.7*exp(-d*d*15800.))*step(.36,seed);
+  }
+  signal*=drive;
+  // In surface views draw just a few translucent impulses in projection.
+  // The full structural context is reserved for Networks.
+  if(overlay>.5) {
+    if(seed<.90 || vDepth < -10. || signal<.003) discard;
+    float glow=clamp(.85*signal*crossSection,0.,.88);
+    gl_FragColor=vec4(1.,.78+.15*glow,.40+.32*glow,glow);
+    return;
   }
   vec3 lit=mix(color,vec3(1.,.84,.51)*(.45+.7*tone),.55*smoothstep(.6,1.,strength));
   lit+=vec3(1.,.72,.26)*signal*(.6+.4*crossSection);
@@ -52,47 +64,29 @@ void main() {
 }`;
 const dyes = {
   SLF: [0.88, 0.65, 0.41],
-  CC: [0.96, 0.9, 0.78],
-  IFOF: [0.48, 0.75, 0.79],
-  UF: [0.87, 0.51, 0.37],
-  AF: [0.92, 0.48, 0.37],
-  C: [0.94, 0.8, 0.5],
-  ILF: [0.58, 0.67, 0.56],
-  CST: [0.55, 0.73, 0.73],
+  IFOF: [0.81, 0.55, 0.49],
+  ILF: [0.67, 0.73, 0.64],
 };
 export const suggested = {
-  rlpfc: 'CC',
+  rlpfc: 'SLF',
   dlpfc: 'SLF',
-  ifg: 'AF',
+  ifg: 'IFOF',
   ipl: 'SLF',
-  precuneus: 'C',
-  temporal: 'UF',
-  acc: 'C',
-  'anterior-insula': 'IFOF',
-  frontal: 'SLF',
-  parietal: 'SLF',
-  occipital: 'IFOF',
-  cingulate: 'C',
-  precentral: 'CST',
-  brainstem: 'CST',
-  callosum: 'CC',
-  hippocampus: 'C',
-  amygdala: 'UF',
-  'inferior-temporal': 'ILF',
-  'superior-temporal': 'AF',
-  'middle-temporal': 'AF',
-  'superior-parietal': 'SLF',
-  supramarginal: 'SLF',
-  fusiform: 'ILF',
-  parahippocampal: 'C',
-  orbitofrontal: 'UF',
-  'superior-frontal': 'SLF',
-  intraparietal: 'SLF',
+  visual: 'ILF',
+  temporal: 'ILF',
+};
+// Coarse, pedagogical associations only. These streamlines carry no
+// directional information, are not a functional connectivity estimate and
+// have no relationship to the replication's white-matter peak.
+const modulation = {
+  ILF: ['visual', 'temporal'],
+  IFOF: ['visual', 'ifg'],
+  SLF: ['ipl', 'rlpfc', 'dlpfc'],
 };
 function build(buffer, id, { offset, count, samples }, lite) {
   // Deterministic prefix of a shuffled sample. A pair of vertices at each
   // point forms a camera-facing strip, keeping the strand visible head-on.
-  const size = Math.min(count, (id === 'CC' ? 1.5 : 1) * (lite ? 156 : 440));
+  const size = Math.min(count, lite ? 156 : 440);
   const n = size * samples;
   const xyz = new Int16Array(buffer, offset, 3 * n);
   const pos = new Float32Array(n * 6);
@@ -100,6 +94,7 @@ function build(buffer, id, { offset, count, samples }, lite) {
   const phase = new Float32Array(n * 6);
   const index = new Uint16Array(size * (samples - 1) * 6);
   const lineIndex = [];
+  const sparse = [];
   let k = 0;
   for (let i = 0; i < n; i++) {
     const j = i % samples,
@@ -122,12 +117,16 @@ function build(buffer, id, { offset, count, samples }, lite) {
     index.set([b, b + 1, b + 2, b + 1, b + 3, b + 2], k);
     k += 6;
     if (h % 6 === 0) lineIndex.push(b, b + 2);
+    if (seed >= 0.9) sparse.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.BufferAttribute(pos, 3));
   g.setAttribute('tangentDir', new T.BufferAttribute(tan, 3));
   g.setAttribute('phase', new T.BufferAttribute(phase, 3));
-  g.setIndex(new T.BufferAttribute(index, 1));
+  const fullIndex = new T.BufferAttribute(index, 1);
+  // Skip the other nine tenths of the triangles before rasterization.
+  const pulseIndex = new T.Uint16BufferAttribute(sparse, 1);
+  g.setIndex(fullIndex);
   g.computeBoundingSphere();
   const uniforms = {
     dye: { value: new T.Vector3(...dyes[id]) },
@@ -135,6 +134,8 @@ function build(buffer, id, { offset, count, samples }, lite) {
     width: { value: lite ? 0.33 : 0.19 },
     elapsed: { value: 0 },
     animate: { value: 0 },
+    overlay: { value: 0 },
+    drive: { value: 0 },
   };
   const mat = new T.ShaderMaterial({
     uniforms,
@@ -153,7 +154,16 @@ function build(buffer, id, { offset, count, samples }, lite) {
   hit.visible = false;
   hit.userData.tract = id;
   // The ray is transformed to atlas space. Keep the pick proxy unparented.
-  return { id, mesh, hit, uniforms };
+  return {
+    id,
+    mesh,
+    hit,
+    uniforms,
+    lite,
+    fullIndex,
+    pulseIndex,
+    sources: modulation[id].map((k) => 2 * (channels.indexOf(k) + 1)),
+  };
 }
 export class Networks {
   static async load(lite) {
@@ -170,18 +180,36 @@ export class Networks {
     this.group.add(...bundles.map((b) => b.mesh));
   }
   update(s) {
-    this.group.visible = s.mode === 'networks';
+    const overlay = s.mode !== 'networks';
+    this.group.visible =
+      !overlay ||
+      (s.signals &&
+        !s.isolated &&
+        !s.medialSide &&
+        s.mode !== 'section' &&
+        s.selection !== 'white' &&
+        s.selection !== 'precuneus');
     if (!this.group.visible) return;
-    for (const { id, mesh, uniforms } of this.bundles) {
-      const strength = s.tract === id || s.tract === 'all';
+    for (const { id, mesh, uniforms, lite, pulseIndex, fullIndex } of this.bundles) {
+      mesh.geometry.setIndex(overlay ? pulseIndex : fullIndex);
+      const strength = overlay || s.tract === id || s.tract === 'all';
       mesh.visible = strength || !s.bundleOnly;
-      mesh.renderOrder = strength ? 11 : 10;
-      uniforms.strength.value = s.tract === 'all' ? 0.65 : strength ? 1 : 0;
+      mesh.renderOrder = overlay ? 25 : strength ? 11 : 10;
+      mesh.material.depthTest = !overlay;
+      uniforms.width.value = overlay ? (lite ? 0.64 : 0.43) : lite ? 0.33 : 0.19;
+      uniforms.strength.value = overlay || s.tract === 'all' ? 0.65 : strength ? 1 : 0;
       uniforms.animate.value = s.signals ? 1 : 0;
+      uniforms.overlay.value = overlay ? 1 : 0;
     }
   }
-  tick(t) {
-    for (const b of this.bundles) b.uniforms.elapsed.value = t;
+  tick(frame, reduced) {
+    if (!this.group.visible) return;
+    for (const { uniforms, sources } of this.bundles) {
+      uniforms.elapsed.value = reduced ? 0 : frame.time / cycle;
+      let maximum = 0;
+      for (const i of sources) maximum = Math.max(maximum, frame.values[i]);
+      uniforms.drive.value = maximum;
+    }
   }
   hit(ray) {
     if (!this.group.visible) return null;

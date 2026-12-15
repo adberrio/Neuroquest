@@ -20,7 +20,7 @@ The [FreeSurfer Software License Agreement](https://surfer.nmr.mgh.harvard.edu/f
 
 [HCP842 atlas](https://brain.labsolver.org/hcp_trk_atlas.html) by Yeh FC, Panesar S, Fernandes D, Meola A, Yoshino M, Fernandez-Miranda JC, Vettel JM and Verstynen T. [Population-averaged atlas of the macroscale human structural connectome and its network topology](https://pubmed.ncbi.nlm.nih.gov/29758339/). NeuroImage 178 (2018), 57–68. [DIPY 80-bundle distribution](https://docs.dipy.org/stable/examples_built/segmentation/bundle_extraction.html).
 
-`assets/pathways/` contains modified data. Eight tract families were selected, subsampled, resampled along existing streamlines, approximately transformed between templates and compressed. `assets/opening/commissure.webp` shows a rendering of sampled callosal fibers. Tract data and modified visual representations of the atlas, including the tractography in screenshots, retain [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Preserve credit, identify modifications, link the license and share adaptations on the same terms.
+`assets/pathways/` contains modified data. Three tract families were selected, subsampled, resampled along existing streamlines, approximately transformed between templates and compressed. `assets/opening/pathways.webp` shows sampled SLF, IFOF and ILF streamlines. Tract data and modified visual representations of the atlas, including the tractography in screenshots, retain [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Preserve credit, identify modifications, link the license and share adaptations on the same terms.
 
 The [WU-Minn HCP Open Access Data Use Terms](LICENSES/HCP-TERMS.md) also apply to derived HCP data and accompany this distribution. See [Van Essen et al. (2013)](https://pubmed.ncbi.nlm.nih.gov/23684880/).
 
@@ -30,6 +30,8 @@ Data were provided in part by the Human Connectome Project, WU-Minn Consortium (
 
 | Material | Source and terms |
 | --- | --- |
+| `assets/analogies/participant.webp` | An original, fictional adult participant rendered with Blender. [Scene and poses](https://github.com/adberrio/Neuroquest/blob/neuroquest-v2/tools/participant.py). The head and hand use components of the [MakeHuman base mesh](https://github.com/makehumancommunity/makehuman/blob/3c701a8e52f09e69922e8b598d23be2d7dfc49e3/makehuman/data/3dobjs/base.obj), expressly dedicated to [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) in its source header by Data Collection AB, Joel Palmius and Jonas Hauquier (2020). |
+| Other `assets/analogies/*.webp` | The 25 original object illustrations come from the [original NeuroQuest revision](https://github.com/adberrio/Neuroquest/tree/bc5c59ddf8103a89796aaf6da9768cc9affc1829). Original rights retained. |
 | `assets/research/mango_fwe.webp` | Original Alexander Berrio project figure preserved byte for byte. [Analysis repository](https://github.com/adberrio/analogical-reasoning-fmri-replication). Original rights retained. |
 | `assets/opening/iris.jpg` | [Iris of the Human Eye](https://commons.wikimedia.org/wiki/File:Iris_of_the_Human_Eye.jpg), Mcorrens, 2009. Original JPEG under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The cropped, vignetted and tinted presentation of the photo retains those terms. |
 | `assets/opening/branches.webp` | Original tree scene for this project. [Blender source](https://github.com/adberrio/Neuroquest/blob/neuroquest-v2/tools/branches.py). |

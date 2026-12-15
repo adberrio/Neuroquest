@@ -1,65 +1,71 @@
-# NeuroQuest in the browser and phone viewer
+# Following a picture analogy
 
-[Guide and setup](../README.md) · [Data and interpretation](data.md) · [Tests](testing.md)
+[Return to NeuroQuest](../README.md) · [Scientific interpretation](reasoning.md) · [Validation](testing.md)
 
-These are captures of the running application. Select any image for the full resolution. The phone and stereo screenshots use Chromium touch emulation. They show what the display draws before a headset's lenses.
+These 21 captures show the web and stereo clients with the demonstration paused. Select any image to inspect its full resolution. Gold traces illustrate neural communication. Rose traces show delayed simulated BOLD. The pale highlight marks an anatomical selection. Only the study panel reports the replication’s measured fMRI results.
 
-## Anatomy
+## From the first pictures to the next trial
 
-Select a labeled landmark, tap the cortex or use **Structures** to choose a side. Drag the brain for a free view or choose a standard anatomical viewpoint.
+The participant sees a helmet, a head and a shoe. All four alternatives appear together. She retrieves the protective relationship between the first pair.
 
-![Three-quarter anatomy with four labels](screenshots/anatomy.jpg)
+| Observe | Retrieve |
+| --- | --- |
+| [![Participant viewing the first set of pictures](screenshots/observe.jpg)](screenshots/observe.jpg) | [![Helmet and head emphasized with temporal and frontal landmarks](screenshots/anatomy.jpg)](screenshots/anatomy.jpg) |
 
-## Interior
+She considers a sock, a familiar associate. A foot occupies the same role as a head in the first pair. The participant presses the key and the picture of the foot completes the analogy.
 
-Use cortical opacity to see deeper structures. Select a structure to inspect it in place, focus on it or hide the surrounding tissue.
+| Map | Select |
+| --- | --- |
+| [![The participant compares the shoe and the sock](screenshots/comparison.jpg)](screenshots/comparison.jpg) | [![The response key is pressed and the chosen foot completes the pair](screenshots/selection.jpg)](screenshots/selection.jpg) |
 
-![Deep structures visible through the cortex](screenshots/interior.jpg)
+The delayed response persists after the selection. The viewer can change perspective without interrupting the next trial.
 
-![Right thalamus selected with the anatomical notes open](screenshots/thalamus.jpg)
+| After the choice, right lateral view | The next analogy, with reduced cortical opacity |
+| --- | --- |
+| [![Right lateral illustration of delayed BOLD](screenshots/delayed.jpg)](screenshots/delayed.jpg) | [![Chalk and a blackboard beside a translucent brain](screenshots/interior.jpg)](screenshots/interior.jpg) |
 
-## Section
+## Inside the brain
 
-A right thalamic selection carries into each of the three planes. The last view isolates an axial slice in grayscale. All four displays use data from the same FreeSurfer MRI.
+The viewer can move a 1 mm cut, switch sides and examine the underlying grayscale T1 template. The grayscale view omits simulated colors.
 
 | Sagittal | Coronal |
 | --- | --- |
-| ![Sagittal cut](screenshots/sagittal.jpg) | ![Coronal cut](screenshots/section.jpg) |
-| **Axial** | **Isolated T1 image** |
-| ![Axial cut](screenshots/axial.jpg) | ![Grayscale section](screenshots/t1.jpg) |
+| [![Sagittal cut through the template](screenshots/sagittal.jpg)](screenshots/sagittal.jpg) | [![Coronal section with orientation labels](screenshots/section.jpg)](screenshots/section.jpg) |
+| **Axial** | **T1 slice** |
+| [![Axial cut showing a delayed response](screenshots/axial.jpg)](screenshots/axial.jpg) | [![The same slice in grayscale](screenshots/t1.jpg)](screenshots/t1.jpg) |
 
-## Networks
+## Structural context
 
-Sampled HCP842 diffusion tractography provides eight pathway families. The second view emphasizes the superior longitudinal fasciculus. The traveling amber highlights are educational simulations.
+In the third trial the participant considers which object a cap seals. The diffusion atlas supplies approximate structural pathways. The traveling signals are illustrative. Their timing and direction have no experimental basis.
 
-![All sampled tract families](screenshots/networks.jpg)
+| Three association pathways | Superior longitudinal fasciculus |
+| --- | --- |
+| [![HCP842 reference streamlines during comparison](screenshots/networks.jpg)](screenshots/networks.jpg) | [![Superior longitudinal fasciculus selected](screenshots/slf.jpg)](screenshots/slf.jpg) |
 
-![Selected superior longitudinal fasciculus](screenshots/slf.jpg)
+## Evidence alongside the fourth trial
 
-## Evidence in context
+The study panel shows the original Mango image and two corrected peaks. The right medial view identifies a reference parcel. The literature panel explains a role for left inferior frontal cortex in retrieving a relevant meaning.
 
-The selected reference region is the right precuneus. Consult the original Mango image for the measured effect and use the two peak entries for their coordinates, corrected probabilities and extents.
+| Replication results | Literature and regional curve |
+| --- | --- |
+| [![Mango image, peak table and right precuneus reference](screenshots/study.jpg)](screenshots/study.jpg) | [![Left inferior frontal gyrus selected and its simulated curve](screenshots/literature.jpg)](screenshots/literature.jpg) |
 
-![Right medial cortex with the original replication findings in a side panel](screenshots/study.jpg)
+## Portrait phone
 
-## Phone browser
+The participant and the current stage remain visible while the visitor reads the evidence.
 
-| Surface | Interior | Study sheet |
+| Reasoning | Interior | Study |
 | --- | --- | --- |
-| ![Portrait anatomy](screenshots/mobile.jpg) | ![Portrait interior](screenshots/mobile-interior.jpg) | ![The study panel on a phone](screenshots/mobile-study.jpg) |
+| [![Portrait viewer and animation](screenshots/mobile.jpg)](screenshots/mobile.jpg) | [![Cortical transparency on a phone](screenshots/mobile-interior.jpg)](screenshots/mobile-interior.jpg) | [![Compact film above the Mango figure](screenshots/mobile-study.jpg)](screenshots/mobile-study.jpg) |
 
 ## Phone VR
 
-The two eyes share the scene and have different camera origins. The stills use stationary touch fallback. Gaze and orientation are covered in the [test report](testing.md).
+The two eyes share the same task time. The model is rendered from two different viewpoints. The picture area accepts no taps or gaze selections. The stationary touch fallback was used for these captures. Actual headset fit, motion tracking and comfort require separate device checks.
 
-![Stereoscopic Anatomy](screenshots/vr.jpg)
+| Anatomy | Interior |
+| --- | --- |
+| [![The selected answer in both eyes](screenshots/vr.jpg)](screenshots/vr.jpg) | [![A transparent cortex during comparison in stereo](screenshots/vr-interior.jpg)](screenshots/vr-interior.jpg) |
+| **Section** | **Networks** |
+| [![Sagittal section and stereo controls](screenshots/vr-section.jpg)](screenshots/vr-section.jpg) | [![Structural pathways in both eyes](screenshots/vr-networks.jpg)](screenshots/vr-networks.jpg) |
 
-![Stereoscopic Interior](screenshots/vr-interior.jpg)
-
-![Stereoscopic Section](screenshots/vr-section.jpg)
-
-![Stereoscopic Networks](screenshots/vr-networks.jpg)
-
-## Credits
-
-Derived from FreeSurfer's fsaverage subject (aseg segmentation and pial surfaces). Fischl et al., Neuron 2002; Fischl et al., Human Brain Mapping 1999. Original model by takuhironishimura. HCP842 tractography by Yeh et al. (2018), sampled, transformed and rendered under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Empirical figure by Alexander Berrio. [Complete sources, modifications, HCP acknowledgments and terms](../BRAIN_MODEL_LICENSE.md).
+Generated by [the screenshot script](../tools/screenshots.py). See [the asset credits](../BRAIN_MODEL_LICENSE.md), including the HCP842 attribution and share-alike terms for modified tractography visualizations.

@@ -713,32 +713,6 @@ select option {
 #app[data-drawer] #source-line {
   max-width: 22%;
 }
-#app.idle .chrome,
-#app.idle #selection {
-  opacity: 0;
-  pointer-events: none;
-}
-#app.idle .chrome * {
-  pointer-events: none;
-}
-#app.idle .topbar {
-  transform: translateY(-8px);
-}
-#app.idle .lower {
-  transform: translateY(8px);
-}
-#wake {
-  position: absolute;
-  right: calc(var(--pad) + var(--safeR));
-  bottom: var(--foot);
-  font-size: 12px;
-  font-weight: 450;
-  padding: 0 16px;
-  color: #c9bba7;
-  background: #211d19b0;
-  z-index: 6;
-  border-radius: 22px;
-}
 @media (min-width: 1250px) {
   #app[data-mode='interior']:not([data-drawer]) .discovery,
   #app[data-mode='networks']:not([data-drawer]) .discovery {

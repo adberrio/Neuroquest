@@ -25,59 +25,61 @@ def save(page, name, vr=False):
         wait(page)
         page.mouse.move(6, 5)
         page.mouse.move(5, 5)
+        # Wait for the camera to settle and label transitions to finish.
+        page.wait_for_function(
+            """() => {
+          const el = document.querySelector('#labels');
+          return !el.inert && Number(getComputedStyle(el).opacity) === 1;
+        }""",
+            timeout=60000,
+        )
     else:
         page.wait_for_function(
             "document.querySelector('#setup').hidden && document.querySelector('.toast').hidden"
         )
         page.wait_for_timeout(900)
-    page.screenshot(path=out / (name + ".jpg"), type="jpeg", quality=95)
+    page.screenshot(
+        path=out / (name + ".jpg"), type="jpeg", quality=95, animations="disabled", timeout=90000
+    )
     print(name, flush=True)
 
 
-def mode(page, name):
-    page.mouse.move(7, 5)
-    page.locator(f"button[data-mode={name}]").click()
-    wait(page)
-
-
 def desktop(browser):
-    page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
-    page.goto(base + "index.html#anatomy")
-    wait(page)
-    page.wait_for_function(
-        "performance.getEntriesByType('resource').some(r=>r.name.endsWith('detail.glb'))"
-    )
-    page.wait_for_timeout(1500)
-    save(page, "anatomy")
-    mode(page, "interior")
-    save(page, "interior")
-    page.locator("#browse").click()
-    page.locator("button[data-side=R]").click()
-    page.locator("button[data-region=thalamus]").click()
-    save(page, "thalamus")
-    page.locator("#read-close").click()
-    mode(page, "section")
-    save(page, "sagittal")
-    page.locator("button[data-plane=coronal]").click()
-    save(page, "section")
-    page.locator("button[data-plane=axial]").click()
-    save(page, "axial")
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+
+    def frame(name, t, query=""):
+        page.goto(base + f"index.html?time={t}&playing=false" + query)
+        wait(page)
+        page.wait_for_function(
+            "performance.getEntriesByType('resource').some(r=>r.name.endsWith('detail.glb'))"
+        )
+        page.wait_for_timeout(950)
+        if name == "study":
+            page.wait_for_function("document.querySelector('.study img')?.naturalWidth>0")
+        save(page, name)
+
+    frame("observe", 1.7)
+    frame("anatomy", 5.4)
+    frame("comparison", 9.6)
+    frame("selection", 12.15)
+    frame("delayed", 16.75, "&view=right")
+    frame("interior", 26.4, "&mode=interior&opacity=.23")
+    frame("sagittal", 31, "&mode=section&plane=sagittal&position=-23")
+    frame("section", 33.3, "&mode=section&plane=coronal&position=-15")
+    frame("axial", 37.45, "&mode=section&plane=axial&position=20")
     page.locator("#slice").click()
     page.locator("#mri").click()
     save(page, "t1")
-    page.locator("#restore").click()
-    mode(page, "networks")
-    page.locator("#signals").click()
-    page.wait_for_timeout(600)
-    save(page, "networks")
-    page.mouse.move(10, 7)
+    frame("networks", 51.7, "&mode=networks")
     page.locator("#tract").select_option("SLF")
     save(page, "slf")
-    page.goto(base + "index.html#study")
-    wait(page)
-    page.wait_for_function("document.querySelector('.study img')?.naturalWidth>0")
-    page.wait_for_timeout(2100)
-    save(page, "study")
+    frame("study", 75.1, "#study")
+    page.locator("#read-close").click()
+    page.locator("#restore").click()
+    page.locator("#browse").click()
+    page.locator("[data-region=ifg]").click()
+    page.wait_for_timeout(1700)
+    save(page, "literature")
     page.close()
 
 
@@ -87,14 +89,17 @@ def phone(browser):
         has_touch=True,
         is_mobile=True,
         device_scale_factor=2,
-        reduced_motion="reduce",
+        reduced_motion="no-preference",
     )
-    page.goto(base + "index.html#anatomy")
+    page.goto(base + "index.html?playing=false&time=5.4")
     save(page, "mobile")
-    mode(page, "interior")
+    page.goto(base + "index.html?playing=false&mode=interior&time=12.1")
+    page.wait_for_timeout(1600)
     save(page, "mobile-interior")
     page.locator("#help").tap()
     page.locator("#study-link").tap()
+    page.wait_for_function("document.querySelector('.study img')?.naturalWidth>0")
+    page.wait_for_timeout(2100)
     save(page, "mobile-study")
     page.close()
 
@@ -105,17 +110,18 @@ def stereo(browser):
         has_touch=True,
         is_mobile=True,
         device_scale_factor=2,
-        reduced_motion="reduce",
+        reduced_motion="no-preference",
     )
     # Use the genuine, stationary, no-sensors fallback on the test machine.
     page.add_init_script("""Object.defineProperty(window, 'DeviceOrientationEvent', {
       configurable:true, value:class {static requestPermission(){return Promise.resolve('denied')}}})""")
-    page.goto(base + "cardboard.html")
+    page.goto(base + "cardboard.html?time=12.1&playing=false")
     page.locator("#enter:enabled").tap()
     page.locator("#vr.split").wait_for()
     save(page, "vr", True)
     for i, name in enumerate(["interior", "section", "networks"], start=2):
         page.keyboard.press(str(i))
+        page.keyboard.press(",")
         page.wait_for_function("m=>document.querySelector('#back').href.includes('mode='+m)", arg=name)
         save(page, "vr-" + name, True)
     page.close()

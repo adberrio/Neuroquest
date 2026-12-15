@@ -2,6 +2,7 @@ import { Anatomy } from '../core/anatomy.js';
 import { Display, isSmall } from '../core/renderer.js';
 import { readLink } from '../core/share.js';
 import { $, prefersReduced, failStatic } from '../core/ui.js';
+import { story } from './story.js';
 import { Camera } from './camera.js';
 import { controls } from './controls.js';
 import { library } from './notes.js';
@@ -17,6 +18,7 @@ const assetNames = {
 };
 async function main() {
   let ui,
+    updateStory,
     book,
     previous = 0,
     drawLabels = true,
@@ -26,7 +28,7 @@ async function main() {
   const display = new Display($('brain'), {
     onLoss: () => {
       stopped = true;
-      failStatic('The graphics context was lost. Reload the atlas to try again.');
+      failStatic('The graphics context was lost. Reload NeuroQuest to try again.');
     },
   });
   display.scene.add(atlas.root);
@@ -42,6 +44,7 @@ async function main() {
     if (!ui) return;
     if (type === 'state') {
       ui.refresh();
+      updateStory?.();
       relabel();
       if (['mode', 'view', 'plane', 'isolated', 'sliceOnly'].some((k) => k in field)) layout();
     }
@@ -62,12 +65,12 @@ async function main() {
   }
   const replay = () =>
     opening(() => {
-      ui?.wake();
       layout(true);
     });
   if (shouldOpen()) replay();
   [book] = await Promise.all([library(), atlas.init()]);
   ui = controls({ atlas, camera, book, replay, layout, relabel });
+  updateStory = story(atlas, book, relabel);
   gestures({ camera, atlas, ui, relabel, book });
   atlas.change(readLink(book, atlas.state), { snap: true });
   layout(true);
@@ -75,7 +78,6 @@ async function main() {
   // Same-document links (including browser history) do not reload modules.
   window.addEventListener('hashchange', () => {
     if (!$('opening').hidden) $('skip').click();
-    ui.wake();
     const name = location.hash.slice(1);
     if (name === 'study') ui.study();
     else ui.mode(name || 'anatomy');
@@ -88,16 +90,22 @@ async function main() {
   document.fonts.ready.then(() => layout(true));
   prefersReduced.addEventListener?.('change', (e) => {
     atlas.reduced = e.matches;
-    if (e.matches) atlas.change({ playing: false, signals: false }, { snap: true });
+    atlas.change({}, { snap: true });
+  });
+  document.addEventListener('visibilitychange', () => {
+    previous = 0;
   });
   function frame(t) {
     if (stopped) return;
     requestAnimationFrame(frame);
     if (document.hidden) return;
-    const dt = Math.min(1 / 15, (t - previous) * 0.001);
+    const elapsed = previous ? Math.max(0, (t - previous) * 0.001) : 0;
+    const dt = Math.min(1 / 15, elapsed);
+    const blocked = !$('opening').hidden || document.querySelector('dialog[open]');
     previous = t;
     const zooming = camera.tick(dt),
-      changed = atlas.tick(dt);
+      changed = atlas.tick(dt, blocked ? 0 : elapsed);
+    updateStory();
     if (zooming || changed) {
       display.frame(t);
       display.renderer.render(display.scene, camera.eye);
@@ -126,8 +134,8 @@ async function main() {
   requestAnimationFrame(frame);
 }
 main().catch((err) => {
-  console.error('Interactive atlas unavailable', err);
+  console.error('Interactive brain unavailable', err);
   failStatic(
-    'The interactive atlas could not load. Check WebGL 2 support or retry on a stable connection.',
+    'The interactive brain could not load. Check WebGL 2 support or retry on a stable connection.',
   );
 });

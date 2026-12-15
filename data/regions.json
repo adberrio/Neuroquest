@@ -1,761 +1,126 @@
 {
+  "visual": {
+    "name": "Lateral occipital cortex",
+    "short": "Visual cortex",
+    "location": "Near the back of each hemisphere, where the participant’s pictures are processed.",
+    "landmarks": "Follow the outer surface behind the temporal and parietal lobes.",
+    "atlas": "Desikan–Killiany lateral occipital parcel. A broad visual landmark.",
+    "function": "The shape of the shoe and the outline of the foot provide clues to their identities.",
+    "reasoning": "Whitaker et al. found inferior occipital activity in both picture tasks. Their analogy displays also contained more pictures. Differences in visual demand can affect the comparison.",
+    "connections": "Visual information contributes to recognizing objects along the occipitotemporal system. Compare the course of the inferior longitudinal fasciculus.",
+    "limits": "This landmark differs from the medial occipital effect discussed by Whitaker et al. The simulation does not reconstruct either activation map.",
+    "refs": [
+      "28295877",
+      "28255843"
+    ]
+  },
+  "temporal": {
+    "name": "Lateral temporal cortex",
+    "short": "Temporal cortex",
+    "location": "Along the middle and lower lateral surface of both temporal lobes.",
+    "landmarks": "Look below the superior temporal sulcus and above the ventral surface.",
+    "atlas": "Desikan–Killiany middle and inferior temporal gyri.",
+    "function": "Recognizing an object can bring several familiar associations to mind. A shoe may recall a sock, a foot or a place to walk.",
+    "reasoning": "The choice depends on which association fits the first pair. Whitaker et al. found temporal activity during both the analogy and semantic tasks.",
+    "connections": "Temporal systems participate in a wider network for conceptual knowledge and its use, including inferior frontal regions.",
+    "limits": "These broad parcels are visual landmarks for that network. No one parcel stores the relation illustrated here.",
+    "refs": [
+      "28295877",
+      "23107648",
+      "27881854"
+    ]
+  },
+  "ifg": {
+    "name": "Inferior frontal gyrus",
+    "short": "Inferior frontal gyrus",
+    "location": "On the lower lateral surface of the left frontal lobe.",
+    "landmarks": "Find the folds immediately above the lateral fissure and in front of the precentral gyrus.",
+    "atlas": "Desikan–Killiany pars orbitalis, triangularis and opercularis. The anterior region discussed in the paper is smaller than this full gyrus.",
+    "function": "Controlled retrieval helps bring out a relevant meaning even when another association comes to mind first.",
+    "reasoning": "A sock is associated with a shoe. Recovering “protects” favors the foot. Whitaker et al. linked anterior left inferior frontal recruitment to the development of controlled semantic retrieval across the two tasks.",
+    "connections": "Retrieval draws on distributed temporal and frontal systems. Tractography illustrates anatomical context only.",
+    "limits": "Whitaker et al. did not find a prefrontal advantage for Analogy over Semantic. The partial replication did not repeat their developmental analysis.",
+    "refs": [
+      "28295877",
+      "15238433",
+      "27012301"
+    ]
+  },
+  "ipl": {
+    "name": "Inferior parietal lobule",
+    "short": "Inferior parietal",
+    "location": "Posterior to the sensory strip, above the back of the temporal lobe.",
+    "landmarks": "Find the lower parietal surface around the posterior end of the lateral fissure.",
+    "atlas": "Desikan–Killiany inferior parietal and supramarginal parcels on both sides.",
+    "function": "Parietal regions can help direct attention between pairs and represent the relationships being compared.",
+    "reasoning": "Whitaker et al. found stronger parietal responses during analogy trials. The extra pictures and shifts of attention are plausible contributors.",
+    "connections": "Frontal and parietal areas participate in a distributed reasoning network. Compare the superior longitudinal system.",
+    "limits": "The original completion task did not establish a developmental effect for relational integration here. This highlight is distinct from the replication’s medial precuneus label.",
+    "refs": [
+      "28295877",
+      "35297092",
+      "32762521"
+    ]
+  },
   "rlpfc": {
     "name": "Rostrolateral prefrontal cortex",
-    "location": "At the front of the lateral prefrontal cortex, near the frontal pole.",
-    "landmarks": "Find the anterior tip of the hemisphere just beyond the middle frontal gyrus.",
-    "atlas": "Desikan–Killiany frontal pole. A landmark for lateral BA 10, with imperfect overlap.",
-    "function": "Activity here often rises when a task requires integrating separate relationships or monitoring retrieved knowledge.",
-    "reasoning": "In an analogy, first identify the relation within each pair. Comparing the two relations is a further step that often engages left rostrolateral cortex.",
-    "connections": "Task-dependent coupling with parietal and temporal regions varies with the information under comparison.",
-    "limits": "The frontal pole includes medial cortex. This highlight approximates a functional territory. Similar effects occur in memory tasks.",
+    "short": "Rostrolateral PFC",
+    "location": "Near the front of the left frontal lobe.",
+    "landmarks": "Look for the frontal pole, forward of the middle frontal gyrus.",
+    "atlas": "Desikan–Killiany frontal pole. This small landmark includes medial cortex and only approximates the functional territory.",
+    "function": "Comparing two relations requires looking beyond each pair on its own.",
+    "reasoning": "In the access analogy, she relates the key opening a lock to a password opening an account. A meta-analysis of 27 experiments found consistent recruitment of left rostrolateral prefrontal cortex across analogy tasks.",
+    "connections": "Frontal regions interact with parietal representations and systems involved in retrieving meaning.",
+    "limits": "Much of the integration evidence comes from comparing completed pairs. Its role may differ when completing a missing pair. This was not a significant peak in the partial replication.",
     "refs": [
-      "11697945",
-      "26663572",
+      "27012301",
+      "15238433",
+      "28295877",
       "32762521"
     ]
   },
   "dlpfc": {
     "name": "Dorsolateral prefrontal cortex",
-    "location": "On the lateral frontal convexity, above the inferior frontal sulcus.",
-    "landmarks": "Follow the middle frontal gyrus between the superior and inferior frontal sulci.",
-    "atlas": "Desikan–Killiany rostral and caudal middle frontal gyri. Broad landmarks for parts of BA 9 and 46.",
-    "function": "Contributes to keeping goals in mind, updating information and resisting distraction.",
-    "reasoning": "Holding a first relation in working memory leaves it available while a second one is evaluated.",
-    "connections": "Interacts with frontal and parietal control regions. The superior longitudinal system offers one anatomical comparison.",
-    "limits": "This is a broad anatomical proxy. Task difficulty, attention and memory load can all affect recruitment.",
+    "short": "Dorsolateral PFC",
+    "location": "On the outer right frontal surface, above the inferior frontal gyrus.",
+    "landmarks": "Follow the middle frontal gyrus toward the frontal pole.",
+    "atlas": "Desikan–Killiany rostral and caudal middle frontal gyri. An approximate landmark for right dorsolateral cortex.",
+    "function": "Choosing between alternatives requires holding a relation in mind while considering competing responses.",
+    "reasoning": "In a verbal analogy experiment Bunge et al. reported a right dorsolateral prefrontal profile consistent with response selection. This scene borrows that idea for a picture demonstration.",
+    "connections": "Lateral frontal and parietal systems may work together when the participant compares alternatives.",
+    "limits": "The verbal experiment used a different task. The button press and colored response here are scripted. Neither the picture study nor the replication establishes this timing.",
     "refs": [
-      "30739308",
-      "32762521",
-      "11950765",
-      "33881634"
-    ]
-  },
-  "ifg": {
-    "name": "Inferior frontal gyrus",
-    "location": "On the lower lateral surface of the frontal lobe.",
-    "landmarks": "The branches of the lateral fissure divide orbital, triangular and opercular parts.",
-    "atlas": "Desikan–Killiany pars orbitalis, triangularis and opercularis. Approximate associations with BA 47, 45 and 44.",
-    "function": "Left inferior frontal areas contribute to controlled retrieval and selection among competing meanings.",
-    "reasoning": "An obvious association can compete with a better relational match. Selecting the relevant property can reduce that interference.",
-    "connections": "Interacts with posterior temporal semantic-control regions and other prefrontal areas.",
-    "limits": "Effects depend on hemisphere, subregion and task. The original developmental study and the group-level replication answer different questions.",
-    "refs": [
-      "17675110",
-      "9405692",
-      "33059049",
+      "15238433",
+      "35297092",
       "28295877"
-    ]
-  },
-  "ipl": {
-    "name": "Inferior parietal lobule",
-    "location": "In lateral parietal cortex below the intraparietal sulcus.",
-    "landmarks": "The supramarginal gyrus curves over the lateral fissure. The angular region lies farther back.",
-    "atlas": "Desikan–Killiany inferior parietal and supramarginal parcels. Broadly BA 39 and 40.",
-    "function": "Different subregions support attention, memory retrieval and representation of relationships.",
-    "reasoning": "In learned sequences, inferior parietal activity patterns can represent relations and differences in symbolic distance. These representations can inform an inference about an unseen pair.",
-    "connections": "Frontal and temporal partners vary across the lobule. Association fibers include portions of the superior longitudinal system.",
-    "limits": "Results from ordered sequences may not generalize to every analogy or to both hemispheres.",
-    "refs": [
-      "38584088",
-      "32762521",
-      "11994752",
-      "33881634"
     ]
   },
   "precuneus": {
     "name": "Precuneus",
-    "location": "On the inner wall of the parietal lobe, just above the posterior cingulate region.",
-    "landmarks": "Look between the marginal branch of the cingulate sulcus and the parieto-occipital sulcus.",
-    "atlas": "Desikan–Killiany precuneus, largely medial BA 7.",
-    "function": "Different subdivisions participate in visuospatial imagery, episodic retrieval and internally directed attention.",
-    "reasoning": "A mental image or recalled scene can provide a frame for comparing spatial relations. The contribution depends on the task.",
-    "connections": "Different parts interact with posterior cingulate, lateral parietal, visual and frontal association regions.",
-    "limits": "A response in a visually demanding analogy task could reflect imagery, memory or visual complexity. It cannot identify a single mental operation.",
+    "short": "Precuneus",
+    "location": "The first replication peak was labeled right precuneus, close to the midline.",
+    "landmarks": "On the medial surface, look between the marginal branch of the cingulate sulcus and the parieto-occipital sulcus.",
+    "atlas": "The anatomical highlight uses the right Desikan–Killiany precuneus. Neuromorphometrics supplied the peak label in MNI space.",
+    "function": "",
+    "reasoning": "The Analogy > Semantic contrast compared reasoning about pairs with choosing a semantic associate. Its five-voxel result cannot distinguish relational comparison from visual or attentional demands.",
+    "connections": "",
+    "limits": "Only the original Mango image shows the corrected result. The full parcel is for orientation and carries no simulated stage response.",
     "refs": [
-      "16399806",
-      "21653723",
-      "30024328"
-    ]
-  },
-  "temporal": {
-    "name": "Temporal lobe",
-    "location": "Below the lateral fissure, extending from the temporal pole toward the occipital lobe.",
-    "landmarks": "Identify the superior, middle and inferior temporal gyri, then rotate to the basal surface.",
-    "atlas": "Grouped Desikan–Killiany temporal parcels, including medial and ventral temporal landmarks.",
-    "function": "Temporal systems support hearing, object recognition, memory and semantic knowledge. The anterior temporal lobes help integrate features across modalities.",
-    "reasoning": "Knowing what objects do lets us compare their roles even when they look different.",
-    "connections": "Anterior temporal, posterior temporal and inferior frontal regions contribute in different ways to retrieving and controlling meaning.",
-    "limits": "This large highlight spans several systems. The precise organization of conceptual knowledge and its lateralization remain under study.",
-    "refs": [
-      "27881854",
-      "23260615",
-      "33059049",
       "28295877"
-    ]
-  },
-  "acc": {
-    "name": "Anterior cingulate cortex",
-    "location": "On the medial frontal wall, around and above the front of the corpus callosum.",
-    "landmarks": "The cingulate sulcus runs above it. The genu of the callosum lies beneath it.",
-    "atlas": "Desikan–Killiany rostral and caudal anterior cingulate. Includes parts of BA 24 and 32.",
-    "function": "Models emphasize conflict, expected control benefits, effort and the monitoring of outcomes.",
-    "reasoning": "When a tempting response competes with a relationally better one, the value of exerting extra control may change.",
-    "connections": "Dorsal cingulate areas interact with anterior insula and lateral prefrontal regions.",
-    "limits": "Conflict monitoring and the expected value of control offer different accounts. Atlas parcels do not exactly match dorsal functional subdivisions.",
-    "refs": [
-      "15556023",
-      "23889930",
-      "20512370"
-    ]
-  },
-  "anterior-insula": {
-    "name": "Anterior insula",
-    "location": "Deep in the front of the lateral fissure, beneath the opercula.",
-    "landmarks": "The short insular gyri lie anterior to the central sulcus of the insula.",
-    "atlas": "Destrieux short insular gyri. This landmark approximates anterior insula.",
-    "function": "Participates in detecting salient changes and coordinating responses with internal bodily state.",
-    "reasoning": "A surprising mismatch may prompt a shift in attention. Network models propose a role for anterior insula in coordinating such shifts.",
-    "connections": "Functional coupling with dorsal anterior cingulate is a feature of the salience network.",
-    "limits": "The short gyri do not delimit a specific functional network. Activity here alone cannot establish causal switching.",
-    "refs": [
-      "20512370",
-      "21653723",
-      "20547229"
-    ]
-  },
-  "hemisphere": {
-    "name": "Cerebral hemisphere",
-    "location": "One of the two cerebral halves separated by the longitudinal fissure.",
-    "landmarks": "Follow the cortical mantle around the frontal, parietal, occipital and temporal lobes.",
-    "atlas": "FreeSurfer pial surface of the selected hemisphere. The medial wall closes the template surface.",
-    "function": "Both sides support distributed sensory, motor and association systems.",
-    "reasoning": "Different reasoning tasks recruit different combinations of frontal, parietal and temporal regions across the two hemispheres.",
-    "connections": "The corpus callosum is a major route of communication between hemispheres.",
-    "limits": "Lateralization depends on the operation and the individual. A whole hemisphere has no single cognitive specialization.",
-    "refs": [
-      "21653723",
-      "30024328",
-      "35169827"
-    ]
-  },
-  "frontal": {
-    "name": "Frontal lobe",
-    "location": "Anterior to the central sulcus and above the lateral fissure.",
-    "landmarks": "The precentral gyrus marks its posterior edge. The frontal pole is its anterior tip.",
-    "atlas": "Grouped Desikan–Killiany frontal parcels. Cingulate cortex is listed separately.",
-    "function": "Frontal systems contribute to goal maintenance, movement, decision-making and cognitive control.",
-    "reasoning": "Maintaining a rule, selecting relevant information and integrating relations can recruit distinct frontal regions.",
-    "connections": "Frontoparietal and frontotemporal associations support interaction with attention and memory systems.",
-    "limits": "Boundaries between control processes overlap. Regional responses also change with effort and strategy.",
-    "refs": [
-      "11283309",
-      "32762521",
-      "30024328"
-    ]
-  },
-  "parietal": {
-    "name": "Parietal lobe",
-    "location": "Behind the central sulcus and above the posterior temporal cortex.",
-    "landmarks": "The intraparietal sulcus separates superior and inferior parietal territories. The precuneus occupies the medial wall.",
-    "atlas": "Grouped Desikan–Killiany parietal parcels, including paracentral cortex at the frontal border.",
-    "function": "Different parts combine somatic, spatial and attentional information.",
-    "reasoning": "A spatial layout can help organize a problem. Other parietal regions can represent abstract relations between items.",
-    "connections": "Parietal areas interact with visual, sensorimotor and prefrontal systems.",
-    "limits": "The response differs across tasks, sensory formats and subdivisions.",
-    "refs": [
-      "11994752",
-      "38584088",
-      "21415848"
-    ]
-  },
-  "occipital": {
-    "name": "Occipital lobe",
-    "location": "At the posterior end of the cerebral hemisphere.",
-    "landmarks": "Find the occipital pole, then the calcarine sulcus on its inner surface.",
-    "atlas": "Desikan–Killiany lateral occipital, cuneus, lingual and pericalcarine parcels.",
-    "function": "Multiple visual maps analyze features such as position, form and contrast.",
-    "reasoning": "A visual comparison begins with perceptual evidence. The number and arrangement of stimuli can change that evidence.",
-    "connections": "Streams of visual information interact with posterior parietal and ventral temporal cortex.",
-    "limits": "Differences in visual input can drive activity even when relational demands are unchanged.",
-    "refs": [
-      "28255843",
-      "21415848",
-      "8400809"
-    ]
-  },
-  "insula": {
-    "name": "Insula",
-    "location": "A sheet of cortex folded deep within the lateral fissure.",
-    "landmarks": "Frontal, parietal and temporal opercula cover the insula. A central sulcus divides short and long gyri.",
-    "atlas": "Desikan–Killiany insula. Use Anterior insula for the short gyri alone.",
-    "function": "Integrates signals related to bodily state, sensation, salience and control across subdivisions.",
-    "reasoning": "Some tasks recruit anterior portions when attention must be redirected to an important cue.",
-    "connections": "Anterior portions couple with cingulate and frontal regions. More posterior portions participate in sensory systems.",
-    "limits": "Functional distinctions follow gradients. A single insular label obscures that variation.",
-    "refs": [
-      "20512370",
-      "20547229",
-      "21653723"
-    ]
-  },
-  "cingulate": {
-    "name": "Cingulate cortex",
-    "location": "A medial cortical belt arching over the corpus callosum.",
-    "landmarks": "Between the callosal and cingulate sulci, continuing backward into the isthmus.",
-    "atlas": "Grouped Desikan–Killiany anterior, posterior and isthmus cingulate parcels.",
-    "function": "Anterior territories participate in control and valuation. Posterior regions participate in memory-related and internally directed processing.",
-    "reasoning": "Monitoring a difficult choice and recalling a useful scene may recruit different parts of this belt.",
-    "connections": "The cingulum carries overlapping sets of fibers along the medial wall.",
-    "limits": "Several distinct areas share this anatomical name. Their responses need not vary together.",
-    "refs": [
-      "23889930",
-      "29753752",
-      "21653723"
     ]
   },
   "white": {
     "name": "Cerebral white matter",
-    "location": "Beneath the cortical ribbon, surrounding deep gray nuclei and ventricles.",
-    "landmarks": "Follow the gray–white boundary into the center of a gyrus. The corpus callosum crosses the midline.",
-    "atlas": "FreeSurfer white surface in 3D, cerebral white matter labels in sections. The surface is a boundary, not an individual tract.",
-    "function": "Myelinated axons support communication between cortical and subcortical regions.",
-    "reasoning": "Distributed reasoning depends on coordinated information exchange. A white-matter location alone cannot establish which fibers participate.",
-    "connections": "Association pathways run within a hemisphere, commissural pathways between hemispheres and projection fibers between cortex and other levels.",
-    "limits": "A white-matter atlas label or a single fMRI voxel cannot identify a bundle, its direction or its function. The statistical result is independent of the tractography.",
+    "short": "Cerebral white matter",
+    "location": "The other replication peak had a right cerebral white-matter label.",
+    "landmarks": "Interior reveals the white-matter reference beneath the right cortical surface.",
+    "atlas": "FreeSurfer white surface for context. The reported label comes from Neuromorphometrics.",
+    "function": "",
+    "reasoning": "One voxel survived correction at this peak. Its label alone cannot identify a pathway, the direction of transmission or a specific reasoning process.",
+    "connections": "",
+    "limits": "The reference surface encompasses much more tissue than the finding. No animated pathway is assigned to the peak.",
     "refs": [
-      "35169827",
-      "31931484",
-      "29116093"
-    ]
-  },
-  "precentral": {
-    "name": "Precentral gyrus",
-    "location": "Immediately in front of the central sulcus.",
-    "landmarks": "Runs from the medial margin toward the lateral fissure. The precentral sulcus lies just in front.",
-    "atlas": "Desikan–Killiany precentral gyrus, overlapping primary motor cortex and adjacent premotor areas.",
-    "function": "Participates in preparing and executing movement.",
-    "reasoning": "A button press can recruit motor areas during an analogy task, even after the decision has been made.",
-    "connections": "Communicates with somatosensory, premotor and subcortical motor circuits. Corticospinal fibers descend from several cortical areas.",
-    "limits": "The motor map contains interleaved zones. The visible gyrus is an imperfect guide to precise function.",
-    "refs": [
-      "37076628",
-      "8400809",
-      "35169827"
-    ]
-  },
-  "postcentral": {
-    "name": "Postcentral gyrus",
-    "location": "Immediately behind the central sulcus in anterior parietal cortex.",
-    "landmarks": "The postcentral sulcus forms its posterior boundary.",
-    "atlas": "Desikan–Killiany postcentral gyrus. Primary somatosensory areas include BA 3, 1 and 2.",
-    "function": "Receives and integrates touch and information about body position.",
-    "reasoning": "Tactile comparisons and feedback from a manual response may engage this region.",
-    "connections": "Somatosensory thalamic input interacts with motor and posterior parietal pathways.",
-    "limits": "The sensory representation of a body part cannot be inferred from this gross label.",
-    "refs": [
-      "8400809",
-      "21653723"
-    ]
-  },
-  "superior-frontal": {
-    "name": "Superior frontal gyrus",
-    "location": "Along the upper edge of the frontal lobe, extending onto its medial wall.",
-    "landmarks": "Above the superior frontal sulcus and anterior to the precentral territory.",
-    "atlas": "Desikan–Killiany superior frontal gyrus.",
-    "function": "Different parts participate in control, working memory and movement planning.",
-    "reasoning": "Keeping a rule active can engage frontal and parietal systems extending into this territory.",
-    "connections": "Functional subdivisions have different relationships with parietal, premotor and cingulate regions.",
-    "limits": "Anterior and posterior segments differ substantially. The whole gyrus is broader than any one control area.",
-    "refs": [
-      "30739308",
-      "21653723",
-      "24530293"
-    ]
-  },
-  "superior-parietal": {
-    "name": "Superior parietal lobule",
-    "location": "High on the parietal convexity, behind the postcentral gyrus.",
-    "landmarks": "Above the intraparietal sulcus and lateral to the precuneus.",
-    "atlas": "Desikan–Killiany superior parietal lobule, with portions of BA 5 and 7.",
-    "function": "Participates in orienting attention and coordinating vision with action.",
-    "reasoning": "Comparing the positions of items or shifting between parts of a diagram can engage this region.",
-    "connections": "Interacts with dorsal frontal attention areas and visual association cortex.",
-    "limits": "Spatial attention and relational integration can co-occur. Their individual contributions require separate comparisons.",
-    "refs": [
-      "11994752",
-      "21415848",
-      "26663572"
-    ]
-  },
-  "supramarginal": {
-    "name": "Supramarginal gyrus",
-    "location": "In the anterior part of the inferior parietal lobule.",
-    "landmarks": "Curves around the posterior end of the lateral fissure, in front of the angular region.",
-    "atlas": "Desikan–Killiany supramarginal gyrus, broadly BA 40.",
-    "function": "Different parts contribute to attentional reorienting and language-related processing.",
-    "reasoning": "Switching between relevant cues or holding a verbal description can change task demands here.",
-    "connections": "Adjacent temporal regions and frontal areas participate in related language and attention circuits.",
-    "limits": "Subdivisions and lateralization matter. A structural label alone cannot establish a verbal strategy.",
-    "refs": [
-      "11994752",
-      "23107648",
-      "21653723"
-    ]
-  },
-  "superior-temporal": {
-    "name": "Superior temporal gyrus",
-    "location": "At the upper margin of the lateral temporal cortex.",
-    "landmarks": "Between the lateral fissure and superior temporal sulcus. Transverse temporal gyri lie deeper on the superior plane.",
-    "atlas": "Desikan–Killiany superior and transverse temporal parcels.",
-    "function": "Auditory and adjacent association areas process sound and spoken information.",
-    "reasoning": "Spoken instructions or verbal stimuli can supply the relations under comparison.",
-    "connections": "Temporal and inferior frontal areas interact through several language pathways.",
-    "limits": "Auditory fields lie partly inside the fissure. This label also includes association cortex.",
-    "refs": [
-      "23107648",
-      "21653723",
-      "20547229"
-    ]
-  },
-  "middle-temporal": {
-    "name": "Middle temporal gyrus",
-    "location": "Along the lateral temporal lobe between two long sulci.",
-    "landmarks": "Below the superior temporal sulcus and above the inferior temporal sulcus.",
-    "atlas": "Desikan–Killiany middle temporal gyrus.",
-    "function": "Posterior left temporal areas participate in controlled access to semantic knowledge.",
-    "reasoning": "An ambiguous word or picture can require selecting a meaning that fits the current relationship.",
-    "connections": "Posterior middle temporal and inferior frontal regions are often recruited together in semantic-control tasks.",
-    "limits": "Findings about posterior left cortex do not apply uniformly along the entire gyrus.",
-    "refs": [
-      "33059049",
-      "23260615",
-      "27881854"
-    ]
-  },
-  "inferior-temporal": {
-    "name": "Inferior temporal gyrus",
-    "location": "Along the lower lateral and ventral temporal surface.",
-    "landmarks": "Lateral to the fusiform gyrus, below the inferior temporal sulcus.",
-    "atlas": "Desikan–Killiany inferior temporal gyrus.",
-    "function": "Ventral temporal regions support the recognition and categorization of visual objects.",
-    "reasoning": "Recognizing an object allows its properties and familiar associations to enter a comparison.",
-    "connections": "Interacts with occipital visual areas and anterior temporal association cortex.",
-    "limits": "Visual category preferences vary within this broad anatomical area.",
-    "refs": [
-      "28255843",
-      "27881854"
-    ]
-  },
-  "fusiform": {
-    "name": "Fusiform gyrus",
-    "location": "On the underside of the temporal and occipital lobes.",
-    "landmarks": "Runs between the collateral and occipitotemporal sulci.",
-    "atlas": "Desikan–Killiany fusiform parcel, spanning parts of ventral occipitotemporal cortex.",
-    "function": "Contributes to high-level visual analysis of complex forms.",
-    "reasoning": "Recognizing repeated visual features can help establish which objects correspond across two scenes.",
-    "connections": "Part of the ventral visual system, interacting with posterior visual and temporal association areas.",
-    "limits": "Different functional patches share this gyrus. Their exact positions require individual mapping.",
-    "refs": [
-      "28255843",
-      "21653723",
-      "20547229"
-    ]
-  },
-  "parahippocampal": {
-    "name": "Parahippocampal region",
-    "location": "Along the medial underside of the temporal lobe.",
-    "landmarks": "Medial to the collateral sulcus and adjacent to the hippocampal formation.",
-    "atlas": "Desikan–Killiany parahippocampal and entorhinal parcels, shown together.",
-    "function": "Medial temporal cortex supports memory for contexts and links cortical representations with hippocampal systems.",
-    "reasoning": "A familiar context may help retrieve the circumstances in which a relation was learned.",
-    "connections": "Entorhinal and other medial temporal pathways link association cortex and hippocampus.",
-    "limits": "The grouping combines distinct cortical fields. It excludes the hippocampal mesh itself.",
-    "refs": [
-      "20011138",
-      "29753752",
-      "20547229"
-    ]
-  },
-  "cuneus": {
-    "name": "Cuneus",
-    "location": "A wedge on the medial occipital surface.",
-    "landmarks": "Between the calcarine sulcus below and parieto-occipital sulcus in front.",
-    "atlas": "Desikan–Killiany cuneus.",
-    "function": "Includes visual cortex involved in representing locations in the visual field.",
-    "reasoning": "The spatial arrangement of pictures influences early visual processing during comparison.",
-    "connections": "Interacts with adjacent visual maps and dorsal visual pathways.",
-    "limits": "Gyral boundaries alone cannot locate an individual retinotopic field.",
-    "refs": [
-      "8400809",
-      "21415848"
-    ]
-  },
-  "lingual": {
-    "name": "Lingual gyrus",
-    "location": "On the medial and lower occipital surface.",
-    "landmarks": "Below the calcarine sulcus, above the collateral sulcus.",
-    "atlas": "Desikan–Killiany lingual gyrus.",
-    "function": "Includes visual areas involved in processing features and forms.",
-    "reasoning": "A difference in shape between items can affect visual signals reaching later comparison processes.",
-    "connections": "Adjacent occipital and ventral temporal areas contribute to the visual processing stream.",
-    "limits": "A gross anatomical parcel is insufficient to infer category selectivity.",
-    "refs": [
-      "8400809",
-      "28255843"
-    ]
-  },
-  "orbitofrontal": {
-    "name": "Orbitofrontal cortex",
-    "location": "On the underside of the frontal lobe above the eye sockets.",
-    "landmarks": "The olfactory and orbital sulci help divide its medial and lateral surfaces.",
-    "atlas": "Desikan–Killiany medial and lateral orbitofrontal parcels.",
-    "function": "Frontal valuation systems represent aspects of expected outcomes and context.",
-    "reasoning": "Prior outcomes may influence which candidate rule is worth testing next.",
-    "connections": "Connections include amygdala and anterior temporal cortex. Some run in the uncinate fasciculus.",
-    "limits": "Anatomical and functional subdivisions differ. A valuation account does not assign all reasoning to this area.",
-    "refs": [
-      "23649697",
-      "11283309",
-      "20619280"
-    ]
-  },
-  "paracentral": {
-    "name": "Paracentral lobule",
-    "location": "On the medial wall where the central sulcus reaches the hemispheric margin.",
-    "landmarks": "Includes adjoining medial frontal and parietal cortex above the cingulate sulcus.",
-    "atlas": "Desikan–Killiany paracentral lobule.",
-    "function": "Includes sensorimotor representations associated with the lower limb.",
-    "reasoning": "Its role in an experiment may depend on how a response is made.",
-    "connections": "Links motor and sensory territories with descending and thalamic pathways.",
-    "limits": "This parcel crosses a lobe boundary. Motor maps vary across people.",
-    "refs": [
-      "37076628",
-      "8400809",
-      "20547229"
-    ]
-  },
-  "central": {
-    "name": "Central sulcus",
-    "location": "Between frontal and parietal cortex.",
-    "landmarks": "Separates the precentral and postcentral gyri, descending from the upper medial edge.",
-    "atlas": "Destrieux S_central.",
-    "function": "A landmark between the cortical territories most closely associated with movement and somatic sensation.",
-    "reasoning": "It helps identify sensorimotor activity that may accompany a response to a reasoning problem.",
-    "connections": "Adjacent motor and sensory cortices interact across the two banks.",
-    "limits": "This label follows the folded cortex. The groove itself has no independent cognitive role.",
-    "refs": [
-      "8400809",
-      "37076628"
-    ]
-  },
-  "lateral": {
-    "name": "Lateral fissure",
-    "location": "Between the temporal lobe below and the frontal and parietal opercula above.",
-    "landmarks": "Follow the Sylvian fissure toward its anterior and posterior branches. The insula lies within.",
-    "atlas": "Destrieux anterior horizontal, anterior vertical and posterior lateral fissure labels.",
-    "function": "Provides a landmark for adjacent auditory, language and insular regions.",
-    "reasoning": "The surrounding cortex can process spoken relations or cues that draw attention.",
-    "connections": "Frontal and temporal areas bordering the fissure interact through several association systems.",
-    "limits": "The marked banks are a surface landmark. They do not define one functional system.",
-    "refs": [
-      "23107648",
-      "20512370"
-    ]
-  },
-  "intraparietal": {
-    "name": "Intraparietal sulcus",
-    "location": "A long groove along lateral parietal cortex.",
-    "landmarks": "Separates superior from inferior parietal territories and continues toward the occipital lobe.",
-    "atlas": "Destrieux S_intrapariet_and_P_trans, including the transverse parietal sulcus.",
-    "function": "Cortex along the sulcus participates in goal-directed attention and spatial representation.",
-    "reasoning": "Tracking the positions or order of several items can recruit intraparietal regions.",
-    "connections": "Dorsal frontal areas and posterior visual regions interact with parietal subdivisions.",
-    "limits": "The atlas combines related sulci. Task-responsive areas occupy only parts of their banks.",
-    "refs": [
-      "11994752",
-      "21415848",
-      "32762521"
-    ]
-  },
-  "calcarine": {
-    "name": "Calcarine sulcus",
-    "location": "On the inner occipital wall.",
-    "landmarks": "Cuneus above, lingual gyrus below. The parieto-occipital sulcus meets it anteriorly.",
-    "atlas": "Destrieux S_calcarine, near primary visual cortex (BA 17).",
-    "function": "Its banks contain much of the primary cortical visual map.",
-    "reasoning": "Stimulus position and visual detail affect signals here before higher-order comparisons.",
-    "connections": "Visual inputs arrive via the lateral geniculate system and interact with extrastriate cortex.",
-    "limits": "The correspondence between a sulcus and a functional map varies across individuals.",
-    "refs": [
-      "8400809",
-      "28255843"
-    ]
-  },
-  "parieto-occipital": {
-    "name": "Parieto-occipital sulcus",
-    "location": "Between medial parietal and occipital cortex.",
-    "landmarks": "Descends between precuneus and cuneus to meet the calcarine sulcus.",
-    "atlas": "Destrieux S_parieto_occipital.",
-    "function": "Provides an anatomical reference for comparing medial parietal and visual territories.",
-    "reasoning": "It helps distinguish candidate imagery-related regions from neighboring visual areas.",
-    "connections": "Adjacent regions participate in interacting visual and spatial networks.",
-    "limits": "An anatomical border does not itself define a functional boundary.",
-    "refs": [
-      "16399806",
-      "21415848"
-    ]
-  },
-  "sts": {
-    "name": "Superior temporal sulcus",
-    "location": "In lateral temporal cortex beneath the superior temporal gyrus.",
-    "landmarks": "Separates the superior and middle temporal gyri and branches posteriorly.",
-    "atlas": "Destrieux S_temporal_sup.",
-    "function": "Different sectors of its banks participate in auditory and social visual processing.",
-    "reasoning": "The surrounding cortex may contribute perceptual evidence when a relation involves speech or a social gesture.",
-    "connections": "Adjacent temporal areas interact with distributed language and social-perception networks.",
-    "limits": "Its folding and subdivisions are variable. A face-processing result does not generalize to all cues.",
-    "refs": [
-      "33130271",
-      "29140527",
-      "23107648"
-    ]
-  },
-  "superior-frontal-sulcus": {
-    "name": "Superior frontal sulcus",
-    "location": "Along the upper lateral frontal surface.",
-    "landmarks": "Between the superior and middle frontal gyri.",
-    "atlas": "Destrieux S_front_sup.",
-    "function": "Landmark near prefrontal and premotor territories involved in cognitive and motor control.",
-    "reasoning": "It helps locate cortex often examined in working-memory tasks.",
-    "connections": "Cortex on either side participates in distributed frontal and parietal networks.",
-    "limits": "A sulcal outline cannot delimit dorsolateral prefrontal function.",
-    "refs": [
-      "30739308",
-      "21653723"
-    ]
-  },
-  "precentral-sulcus": {
-    "name": "Precentral sulcus",
-    "location": "Frontal cortex, immediately anterior to the precentral gyrus.",
-    "landmarks": "Often interrupted where the frontal sulci approach the motor strip.",
-    "atlas": "Destrieux superior and inferior precentral sulci.",
-    "function": "Landmark beside territories contributing to movement preparation and attentional orienting.",
-    "reasoning": "Preparing a response or shifting gaze can recruit nearby networks.",
-    "connections": "Neighboring frontal and parietal areas coordinate attention and action.",
-    "limits": "No precise eye or limb field can be identified from this landmark alone.",
-    "refs": [
-      "11994752",
-      "37076628"
-    ]
-  },
-  "postcentral-sulcus": {
-    "name": "Postcentral sulcus",
-    "location": "In anterior parietal cortex behind the postcentral gyrus.",
-    "landmarks": "Runs roughly parallel to the central sulcus and often joins the intraparietal sulcus.",
-    "atlas": "Destrieux S_postcentral.",
-    "function": "Landmark near the transition from somatosensory to parietal association territories.",
-    "reasoning": "Nearby systems can help combine spatial and bodily cues during a manual comparison.",
-    "connections": "Somatosensory and posterior parietal networks interact across this region.",
-    "limits": "The boundary varies between people. The sulcus has no independent reasoning function.",
-    "refs": [
-      "8400809",
-      "21415848"
-    ]
-  },
-  "callosum": {
-    "name": "Corpus callosum",
-    "location": "A broad arch of white matter crossing the midline above the ventricles.",
-    "landmarks": "In sagittal view follow the genu, body and posterior splenium.",
-    "atlas": "FreeSurfer aseg 251–255. The mesh is the segmented midline portion. Networks displays a separate sample of crossing fibers.",
-    "function": "Carries connections between cortical regions in opposite hemispheres.",
-    "reasoning": "Interhemispheric communication can coordinate information processed on different sides.",
-    "connections": "Callosal fibers fan out to frontal, parietal, temporal and occipital territories.",
-    "limits": "The midline segmentation does not trace axons to their endpoints. Diffusion estimates have substantial uncertainty.",
-    "refs": [
-      "35169827",
-      "18272674",
-      "29116093"
-    ]
-  },
-  "thalamus": {
-    "name": "Thalamus",
-    "location": "A paired deep gray structure flanking the third ventricle.",
-    "landmarks": "Above the upper brainstem and medial to the internal capsule.",
-    "atlas": "FreeSurfer aseg thalamus, labels 10 and 49.",
-    "function": "Distinct nuclei interact with sensory, motor and association cortex. Some support maintaining and updating representations.",
-    "reasoning": "Prefrontal–thalamic interactions may help sustain a rule while alternatives are compared.",
-    "connections": "Reciprocal cortical loops differ by nucleus. Basal ganglia and cerebellar outputs also reach the thalamus.",
-    "limits": "The model groups many nuclei. Findings about association nuclei cannot be assigned to the entire mesh.",
-    "refs": [
-      "30389839",
-      "10744919"
-    ]
-  },
-  "ventral": {
-    "name": "Ventral diencephalon",
-    "location": "The ventral diencephalic region lies below the thalamus, adjacent to the third ventricle.",
-    "landmarks": "The hypothalamus forms part of the lower wall and floor of the third ventricle.",
-    "atlas": "FreeSurfer VentralDC, labels 28 and 60. Includes hypothalamic and neighboring tissue. No separate hypothalamus mask is available.",
-    "function": "Hypothalamic circuits coordinate homeostasis, motivation, arousal and endocrine responses.",
-    "reasoning": "Hunger and arousal can change the context in which decisions are made. This is an indirect link to reasoning.",
-    "connections": "Hypothalamic circuits interact with forebrain and brainstem systems.",
-    "limits": "The highlight includes several structures. Hypothalamic functions must not be attributed to every part of it.",
-    "refs": [
-      "27302606",
-      "22592840",
-      "11832223"
-    ]
-  },
-  "hippocampus": {
-    "name": "Hippocampus",
-    "location": "In the medial temporal lobe, beneath the temporal horn of the lateral ventricle.",
-    "landmarks": "A curved structure extending backward from near the amygdala.",
-    "atlas": "FreeSurfer aseg hippocampus, labels 17 and 53.",
-    "function": "Helps bind separate elements into relational and episodic memories.",
-    "reasoning": "A remembered relation between events may support an inference when some elements appear in a new context.",
-    "connections": "Interacts with entorhinal and wider medial temporal networks.",
-    "limits": "Relational memory and online relational integration can be separated experimentally. The mesh does not distinguish hippocampal subfields.",
-    "refs": [
-      "20011138",
-      "32762521"
-    ]
-  },
-  "amygdala": {
-    "name": "Amygdala",
-    "location": "A group of nuclei in the anterior medial temporal lobe.",
-    "landmarks": "Immediately anterior to the hippocampal head, near the uncus.",
-    "atlas": "FreeSurfer aseg amygdala, labels 18 and 54.",
-    "function": "Participates in evaluating relevance and learning associations with motivationally important events.",
-    "reasoning": "A salient cue can affect what is attended to and remembered before a choice.",
-    "connections": "Interacts with sensory association cortex, hippocampal systems and prefrontal regions.",
-    "limits": "A single label combines different nuclei. Activity cannot be read as one particular emotion.",
-    "refs": [
-      "20619280",
-      "23649697"
-    ]
-  },
-  "caudate": {
-    "name": "Caudate nucleus",
-    "location": "Medial striatum, adjacent to the lateral ventricle.",
-    "landmarks": "Its large head bulges near the frontal horn. The body curves posteriorly.",
-    "atlas": "FreeSurfer aseg caudate nucleus, labels 11 and 50.",
-    "function": "Participates in loops linking actions, goals and learning from outcomes.",
-    "reasoning": "Changing a response after feedback may involve corticostriatal systems that help update behavior.",
-    "connections": "Frontal and other cortical inputs reach striatum. Basal ganglia outputs return toward cortex through the thalamus.",
-    "limits": "Different loops overlap. The atlas does not isolate an associative subdivision.",
-    "refs": [
-      "10744919",
-      "26304191",
-      "11283309"
-    ]
-  },
-  "putamen": {
-    "name": "Putamen",
-    "location": "In the lateral part of the striatum.",
-    "landmarks": "Lateral to globus pallidus and medial to the external capsule.",
-    "atlas": "FreeSurfer aseg putamen, labels 12 and 51.",
-    "function": "Participates in action selection, motor learning and other corticostriatal processes.",
-    "reasoning": "Repeated responses can become familiar during problem solving. Such effects can accompany abstract judgments.",
-    "connections": "Receives sensorimotor and association inputs and interacts with pallidal output systems.",
-    "limits": "The putamen contains several functional territories. A response effect need not reflect reasoning itself.",
-    "refs": [
-      "10744919",
-      "26304191"
-    ]
-  },
-  "pallidum": {
-    "name": "Globus pallidus",
-    "location": "Medial to the putamen, lateral to the internal capsule.",
-    "landmarks": "Together with putamen it contributes to the lentiform nucleus.",
-    "atlas": "FreeSurfer aseg pallidum, labels 13 and 52.",
-    "function": "Pallidal circuits regulate basal ganglia output across motor and associative loops.",
-    "reasoning": "These circuits may influence which learned response is expressed during a decision.",
-    "connections": "Internal and external segments have different connections with striatum, subthalamic nucleus and thalamus.",
-    "limits": "The atlas combines the two segments and cannot resolve their different circuit roles.",
-    "refs": [
-      "10744919",
-      "26304191"
-    ]
-  },
-  "accumbens": {
-    "name": "Nucleus accumbens",
-    "location": "Ventral striatum near the meeting of caudate and putamen.",
-    "landmarks": "Below the head of the caudate, near the base of the forebrain.",
-    "atlas": "FreeSurfer aseg accumbens area, labels 26 and 58.",
-    "function": "Participates in motivational learning and the allocation of effort.",
-    "reasoning": "The expected benefit of continuing a difficult problem may influence effort independently of accuracy.",
-    "connections": "Receives mesolimbic dopamine input and interacts with cortical and limbic circuits.",
-    "limits": "A motivational account does not imply a simple pleasure signal or a direct measure of ability.",
-    "refs": [
-      "23141060",
-      "23889930"
-    ]
-  },
-  "lateral-ventricle": {
-    "name": "Lateral ventricle",
-    "location": "A cerebrospinal fluid space in each cerebral hemisphere.",
-    "landmarks": "The body lies below the corpus callosum. Horns extend toward frontal, occipital and temporal lobes.",
-    "atlas": "FreeSurfer lateral and inferior lateral ventricle labels 4, 5, 43 and 44.",
-    "function": "Contains cerebrospinal fluid. Choroid plexus within the ventricles contributes to its production.",
-    "reasoning": "Use the ventricle to locate the caudate, thalamus and hippocampus when comparing sections.",
-    "connections": "Each communicates with the third ventricle through an interventricular foramen.",
-    "limits": "The colored mesh represents a fluid space. It carries no assigned reasoning function or neural signal.",
-    "refs": [
-      "22100360"
-    ]
-  },
-  "third-ventricle": {
-    "name": "Third ventricle",
-    "location": "A narrow midline cavity between the two sides of the diencephalon.",
-    "landmarks": "Between the thalami and above the hypothalamic floor.",
-    "atlas": "FreeSurfer aseg third ventricle, label 14.",
-    "function": "Part of the cerebrospinal fluid system.",
-    "reasoning": "Its walls help locate deep structures involved in arousal and cognition.",
-    "connections": "Receives fluid from the lateral ventricles and communicates with the fourth through the cerebral aqueduct.",
-    "limits": "A cavity is a landmark. This reconstruction neither measures fluid flow nor assigns cognitive activity to the space.",
-    "refs": [
-      "22100360"
-    ]
-  },
-  "fourth-ventricle": {
-    "name": "Fourth ventricle",
-    "location": "Between the hindbrain and the cerebellum.",
-    "landmarks": "Behind the pons and upper medulla, in front of the cerebellum.",
-    "atlas": "FreeSurfer aseg fourth ventricle, label 15.",
-    "function": "A cerebrospinal fluid cavity communicating with the subarachnoid space.",
-    "reasoning": "Use it to distinguish brainstem from cerebellum in a sagittal section.",
-    "connections": "The cerebral aqueduct enters above. Openings connect with surrounding fluid spaces.",
-    "limits": "The mesh shows a segmented cavity. Narrow apertures and flow are unresolved.",
-    "refs": [
-      "22100360"
-    ]
-  },
-  "cerebellum": {
-    "name": "Cerebellum",
-    "location": "At the back and base of the brain below the cerebral hemispheres.",
-    "landmarks": "Two hemispheric masses flank the midline vermis behind the fourth ventricle.",
-    "atlas": "FreeSurfer cerebellar gray and white matter, grouped by side.",
-    "function": "Different regions participate in movement coordination and cognitive operations including language and working memory.",
-    "reasoning": "Some cognitive tasks recruit cerebellar territories linked with cerebral association systems. Their contribution depends on the task.",
-    "connections": "Cerebellar circuits interact with brainstem and thalamocortical systems.",
-    "limits": "This averaged, simplified surface does not resolve small folia, functional zones or individual lobules.",
-    "refs": [
-      "21907811",
-      "21653723"
-    ]
-  },
-  "brainstem": {
-    "name": "Brainstem",
-    "location": "Below the diencephalon and in front of the cerebellum.",
-    "landmarks": "The midbrain, pons and medulla form its major divisions. The fourth ventricle lies posteriorly.",
-    "atlas": "FreeSurfer aseg brainstem, label 16.",
-    "function": "Supports arousal, autonomic regulation and ascending and descending pathways.",
-    "reasoning": "Wakefulness and the ability to respond are prerequisites for most reasoning experiments.",
-    "connections": "Ascending systems reach thalamic and forebrain targets. Descending motor pathways traverse the stem.",
-    "limits": "Individual nuclei and many small tracts are unresolved in the single brainstem label.",
-    "refs": [
-      "22592840",
-      "35169827"
+      "28295877"
     ]
   }
 }

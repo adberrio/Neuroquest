@@ -45,17 +45,21 @@ export class Camera {
     const header = document.querySelector('.topbar');
     const top = header.offsetHeight + header.offsetTop;
     const drawer = !$('reading').hidden ? 'reading' : !$('index').hidden ? 'index' : null;
-    let l = 0,
+    const portrait = (w <= 760 && h > 500) || (w <= 1100 && h > w);
+    const film = rect('story');
+    let l = portrait ? 0 : film.right + Math.min(24, w * 0.015),
       r = w,
-      b = $('lower').offsetHeight ? $('lower').offsetTop : h - 8;
+      b = $('lower').offsetHeight ? $('lower').offsetTop : rect('transport').top - 7;
     if (drawer) {
       const box = rect(drawer);
-      if (box.width > w * 0.85) b = box.top;
+      if (portrait) b = Math.min(box.top, film.top);
       else r = box.left - 8;
     }
     const landscape = h <= 500;
     const labels = $('label-toggle').getAttribute('aria-pressed') === 'true';
-    const extra = !drawer && s.mode !== 'anatomy' && w < 700 && h > 500 ? 42 : 0;
+    if (portrait && !drawer) b = Math.min(b, film.top);
+    if (drawer && !portrait && (w <= 1120 || landscape)) l = 0;
+    const extra = !drawer && s.mode !== 'anatomy' && portrait ? 22 : 0;
     const t = top + extra;
     this.frame = { l, r, t, b };
     const fw = r - l,
@@ -68,14 +72,16 @@ export class Camera {
     // Keep the outer anatomy filling most of the usable canvas. On tall
     // phones width is the constraint. The left and right gutters carry labels.
     const xFactor =
-      fw >= 1020 && labels && !drawer && s.mode === 'anatomy'
-        ? 0.74
+      labels && !drawer && s.mode === 'anatomy'
+        ? portrait
+          ? 0.92
+          : fw < 620
+            ? 0.89
+            : 0.83
         : s.mode === 'section' && !drawer
-          ? 0.84
-          : fw > 750
-            ? 0.88
-            : 0.94;
-    const yFactor = landscape ? 0.93 : fh < 315 ? 0.89 : 0.953;
+          ? 0.81
+          : 0.91;
+    const yFactor = landscape ? 0.9 : fh < 315 ? 0.84 : 0.9;
     this.base = Math.max(0.03, Math.min((fw * xFactor) / size.x, (fh * yFactor) / size.y));
     this.centerX = l + fw / 2;
     this.centerY = t + fh / 2;

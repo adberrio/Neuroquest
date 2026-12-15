@@ -61,23 +61,23 @@ export class ViewerRig {
       const portrait = w < h;
       const scale = Math.min(
         (w * (portrait ? 0.81 : 0.355)) / 180,
-        (h * (portrait ? 0.35 : 0.67)) / 162,
+        (h * (portrait ? 0.35 : 0.62)) / 162,
       );
       root.scale.setScalar(scale);
-      root.position.set(portrait ? 0 : w * 0.236, portrait ? h * 0.234 : 0, -DISTANCE);
+      root.position.set(portrait ? 0 : w * 0.228, portrait ? h * 0.234 : 0, -DISTANCE);
       return;
     }
-    let scale = Math.min((w * 0.765) / 185, (h * 0.57) / 162);
+    let scale = Math.min((w * 0.68) / 185, (h * 0.442) / 162);
     if (a.state.isolated) {
       const b = a.bounds(true);
       if (!b.isEmpty())
         scale = Math.min(
           scale * 3.1,
-          Math.min(w * 0.65, h * 0.49) / Math.max(22, b.getSize(new T.Vector3()).length()),
+          Math.min(w * 0.605, h * 0.365) / Math.max(22, b.getSize(new T.Vector3()).length()),
         );
     }
     root.scale.setScalar(scale * this.magnification);
-    root.position.set(0, h * 0.035, -DISTANCE);
+    root.position.set(0, -h * 0.022, -DISTANCE);
   }
   matrices() {
     this.camera.updateMatrixWorld(true);

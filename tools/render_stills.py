@@ -27,22 +27,21 @@ with sync_playwright() as engine:
         scene.add(a.root);
         await a.load('detail');
         c.position.z=394;
-        a.change({view:'left'});
+        a.change({view:'left',signals:false,bold:false,playing:false});
         const get=()=>{
           a.snap();a.tick(.05);r.render(scene,c);
           return r.domElement.toDataURL('image/webp',.95);
         };
         const tissue=get();
         await a.load('networks');
-        a.change({mode:'networks',tract:'CC',view:'anterior',bundleOnly:true});
-        a.content.position.set(0,-21,-13);
-        a.focusGoal.set(0,21,13);
-        r.setClearColor(0x0c0b0a);c.position.z=245;
+        a.change({mode:'networks',tract:'all',view:'home',bundleOnly:true});
+        a.focusGoal.set(0,11,20);
+        r.setClearColor(0x0c0b0a);c.position.z=343;
         return [tissue,get()];
     }""",
         sys.argv[1].rstrip("/"),
     )
-    for target, raw in zip(("assets/anatomy/reference.webp", "assets/opening/commissure.webp"), frame):
+    for target, raw in zip(("assets/anatomy/reference.webp", "assets/opening/pathways.webp"), frame):
         assert raw.startswith("data:image/webp")
         Path(target).write_bytes(base64.b64decode(raw.split(",")[1]))
     browser.close()

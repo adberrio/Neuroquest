@@ -1,4 +1,4 @@
-import { $, prefersReduced, remember, readPreference } from '../core/ui.js';
+import { $, prefersReduced } from '../core/ui.js';
 
 const scenes = [
   ['tree', 'We recognize patterns.'],
@@ -9,8 +9,7 @@ const scenes = [
 export function shouldOpen() {
   if (prefersReduced.matches || location.hash) return false;
   const q = new URLSearchParams(location.search);
-  if (q.has('intro')) return q.get('intro') === '1';
-  return !q.has('mode') && readPreference('seen', '') !== 'yes';
+  return q.get('intro') === '1';
 }
 export function opening(done) {
   const el = $('opening');
@@ -25,12 +24,12 @@ export function opening(done) {
   const start = performance.now();
   const sources = {
     tree: 'assets/opening/branches.webp',
-    fibers: 'assets/opening/commissure.webp',
+    fibers: 'assets/opening/pathways.webp',
     iris: 'assets/opening/iris.jpg',
     organ: 'assets/anatomy/reference.webp',
   };
   const title =
-    '<div class="wordmark"><b>NEUROQUEST</b><em>The Architecture of Thought</em><span>Explore the anatomy of human reasoning.</span></div>';
+    '<div class="wordmark"><b>NEUROQUEST</b><em>The Architecture of Thought</em><span>Watch an analogy take shape.</span></div>';
   if (reduced) captions.innerHTML = title;
   else {
     let i = 0;
@@ -56,7 +55,6 @@ export function opening(done) {
     clearTimeout(timeout);
     document.removeEventListener('keydown', key);
     prefersReduced.removeEventListener?.('change', finish);
-    remember('seen', 'yes');
     visual.replaceChildren();
     captions.replaceChildren();
     done();
@@ -70,7 +68,7 @@ export function opening(done) {
   }
   const timeout = reduced ? 0 : setTimeout(finish, 18300 - (performance.now() - start));
   $('skip').onclick = finish;
-  $('skip').firstChild.textContent = reduced ? 'Explore anatomy ' : 'Skip introduction ';
+  $('skip').firstChild.textContent = reduced ? 'Watch the analogies ' : 'Skip introduction ';
   document.addEventListener('keydown', key);
   prefersReduced.addEventListener?.('change', finish);
 }
