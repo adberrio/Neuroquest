@@ -22,6 +22,12 @@ def smoke(browser, name, base):
                              !document.querySelector("#fallback").hidden""")
     assert page.locator("#fallback").is_hidden(), "Enable WebGL 2 in this engine"
     page.wait_for_selector("#chapters button")
+    assert page.locator("[data-roi]:visible").count() == 2
+    assert page.locator("[data-focus=study]").get_attribute("aria-pressed") == "true"
+    page.locator("[data-focus=network]").click()
+    assert "focus=network" in page.locator("#vr-link").get_attribute("href")
+    page.locator("[data-focus=study]").click()
+    print(f"PASS {name} two study labels and both visualization modes", flush=True)
     page.locator("#play").click()
     page.locator("#chapters button").nth(3).click()
     assert "She selects" in page.locator("#narration").inner_text()

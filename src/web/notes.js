@@ -122,7 +122,7 @@ function studyPanel(study, region, open) {
     '" alt="Original Mango statistical figure with three MRI planes">Enlarge Mango figure ' +
     icon('outside', 14) +
     '</button>' +
-    '<p>The Mango figure and peak values show the group findings. Ivory on the 3D brain marks reference anatomy. The moving colors are simulations.</p>' +
+    '<p>The Mango figure and peak values show the group findings. The mint cortical patch and hollow violet diamond are anatomical guides on a template. The diamond marks white matter beneath the cortex. Neither guide represents a measured time course. The moving colors are simulations.</p>' +
     peaks.join('') +
     '<h3>What was compared?</h3><p>Participants completed a relationship between pairs of pictures in the analogy condition. In the semantic condition they chose an associate of one picture.</p>' +
     '<p>' +
@@ -199,7 +199,7 @@ export function regionNotes(book, s, { studyOpen = false, focused = false } = {}
     controls.push(action('medial', 'cube', 'Medial view'));
   $('kind').textContent =
     (sideName(s.side) ? sideName(s.side) + ' · ' : '') +
-    (isStudy ? 'Replication label' : 'Analogy literature');
+    (isStudy ? 'Study ROI · replication' : 'Analogy literature');
   const note = locationText(s);
   const rel = suggested[id];
   const refIDs = [

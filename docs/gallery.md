@@ -2,7 +2,15 @@
 
 [Return to NeuroQuest](../README.md) · [Scientific interpretation](reasoning.md) · [Validation](testing.md)
 
-These 21 captures show the web and stereo clients with the demonstration paused. Select any image to inspect its full resolution. Gold traces illustrate neural communication. Rose traces show delayed simulated BOLD. The pale highlight marks an anatomical selection. Only the study panel reports the replication’s measured fMRI results.
+These 23 captures show the web and stereo clients with the demonstration paused. Select any image to inspect its full resolution. Gold traces illustrate neural communication. Rose traces show delayed simulated BOLD. Pale ivory marks a selected literature region. Only the study panel reports the replication’s measured fMRI results.
+
+## Two views of the same instant
+
+The mint patch marks the right precuneus through the surrounding cortex. The hollow diamond locates right cerebral white matter. The two names remain available when the literature-based colors return to full contrast. Both frames show the same participant, camera and simulated curves.
+
+| Study ROIs · default | Full Network |
+| --- | --- |
+| [![Steady study guides with the other regions muted](screenshots/anatomy.jpg)](screenshots/anatomy.jpg) | [![The same moment at full network contrast](screenshots/full-network.jpg)](screenshots/full-network.jpg) |
 
 ## From the first pictures to the next trial
 
@@ -10,7 +18,7 @@ The participant sees a helmet, a head and a shoe. All four alternatives appear t
 
 | Observe | Retrieve |
 | --- | --- |
-| [![Participant viewing the first set of pictures](screenshots/observe.jpg)](screenshots/observe.jpg) | [![Helmet and head emphasized with temporal and frontal landmarks](screenshots/anatomy.jpg)](screenshots/anatomy.jpg) |
+| [![Participant viewing the first set of pictures](screenshots/observe.jpg)](screenshots/observe.jpg) | [![Helmet and head emphasized with the two study landmarks](screenshots/anatomy.jpg)](screenshots/anatomy.jpg) |
 
 She considers a sock, a familiar associate. A foot occupies the same role as a head in the first pair. The participant presses the key and the picture of the foot completes the analogy.
 
@@ -25,6 +33,10 @@ The delayed response persists after the selection. The viewer can change perspec
 | [![Right lateral illustration of delayed BOLD](screenshots/delayed.jpg)](screenshots/delayed.jpg) | [![Chalk and a blackboard beside a translucent brain](screenshots/interior.jpg)](screenshots/interior.jpg) |
 
 ## Inside the brain
+
+Selecting right cerebral white matter reveals the template’s structural boundary in violet. The two study regions have no simulated response curves. The plot continues to show the network mean.
+
+[![Right white surface with the cortex partially transparent](screenshots/white-matter.jpg)](screenshots/white-matter.jpg)
 
 The viewer can move a 1 mm cut, switch sides and examine the underlying grayscale T1 template. The grayscale view omits simulated colors.
 
@@ -60,7 +72,7 @@ The participant and the current stage remain visible while the visitor reads the
 
 ## Phone VR
 
-The two eyes share the same task time. The model is rendered from two different viewpoints. The picture area accepts no taps or gaze selections. The stationary touch fallback was used for these captures. Actual headset fit, motion tracking and comfort require separate device checks.
+The two eyes share the same task time. Both study names and both focus controls are accessible by gaze or touch. The model is rendered from two different viewpoints. The picture area accepts no taps or gaze selections. The stationary touch fallback was used for these captures. Actual headset fit, motion tracking and comfort require separate device checks.
 
 | Anatomy | Interior |
 | --- | --- |

@@ -1,4 +1,5 @@
 import * as T from '../../vendor/three.module.js';
+import { contextGain } from './regions.js';
 import { cycle, channels } from './reasoning.js';
 import { readJSON, unpack } from './assets.js';
 
@@ -181,6 +182,7 @@ export class Networks {
   }
   update(s) {
     const overlay = s.mode !== 'networks';
+    this.gain = contextGain(s);
     this.group.visible =
       !overlay ||
       (s.signals &&
@@ -208,7 +210,7 @@ export class Networks {
       uniforms.elapsed.value = reduced ? 0 : frame.time / cycle;
       let maximum = 0;
       for (const i of sources) maximum = Math.max(maximum, frame.values[i]);
-      uniforms.drive.value = maximum;
+      uniforms.drive.value = maximum * this.gain;
     }
   }
   hit(ray) {

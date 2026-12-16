@@ -8,6 +8,7 @@ attribute vec2 shading;
 attribute float region;
 attribute float territory;
 uniform vec2 activity[7];
+uniform float contextGain;
 varying vec2 vResponse;
 varying vec2 vShade;
 varying float vMask;
@@ -19,7 +20,7 @@ void main(){
   vNormal=normalMatrix*normal;
   vShade=shading;
   vMask=region;
-  vResponse=activity[int(territory+.5)];
+  vResponse=activity[int(territory+.5)]*mix(contextGain,1.,region);
   vPosition=position;
   vEye=-p.xyz;
   gl_Position=projectionMatrix*p;
@@ -79,7 +80,12 @@ void main(){
     float selected=smoothstep(.32,.68,vMask);
     float outline=1.-smoothstep(.018,.09,abs(vMask-.5));
     // The steady ivory selection is independent of the two simulations.
-    base=mix(base,vec3(1.,.91,.72),selected*.81);
+    #ifdef WHITE_SURFACE
+      // The white surface is a structural boundary, never a response map.
+      base=mix(base,vec3(.76,.70,.91),selected*.82);
+    #else
+      base=mix(base,vec3(1.,.91,.72),selected*.81);
+    #endif
     float blood=clamp(vResponse.y,0.,1.);
     float drive=clamp(vResponse.x,0.,1.);
     base=mix(base,vec3(.95,.28,.30),blood*.93);
@@ -126,9 +132,12 @@ export function surfacePair(geometry, id, lite) {
     dim: { value: 0 },
     activity: { value: new Float32Array(14) },
     travel: { value: 0 },
+    contextGain: { value: 1 },
   };
   const params = { uniforms, vertexShader: vertex, fragmentShader: fragment, side: T.DoubleSide };
-  const material = new T.ShaderMaterial({ ...params, defines: lite ? { LITE: 1 } : {} });
+  const defines = lite ? { LITE: 1 } : {};
+  if (id === 'white') defines.WHITE_SURFACE = 1;
+  const material = new T.ShaderMaterial({ ...params, defines });
   material.forceSinglePass = true;
   const prepass = new T.ShaderMaterial({
     ...params,

@@ -1,7 +1,7 @@
 import * as T from '../../vendor/three.module.js';
 import { modes, views } from '../core/anatomy.js';
 import { sliceLabel } from '../core/sectioning.js';
-import { deep, displayName } from '../core/regions.js';
+import { displayName, guideColors, focusModes, studyRegions } from '../core/regions.js';
 
 export function commands(s) {
   const isolate = s.selection ? (s.isolated ? 'Restore' : 'Isolate') : 'Whole';
@@ -33,6 +33,46 @@ export function commands(s) {
     ],
   }[s.mode];
 }
+function drawGuide(ctx, id, label, w, h, hover, active) {
+  // Facing the viewer at the controls' convergence plane, even while the
+  // anatomical guides rotate at their own depths.
+  const color = guideColors[id];
+  const lines = label.split('\n');
+  const r = h * 0.075,
+    x = w / 2,
+    y = 0.14 * h;
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  if (id === 'precuneus') {
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fill();
+  } else {
+    ctx.moveTo(x, y - r * 1.3);
+    ctx.lineTo(x + r * 1.3, y);
+    ctx.lineTo(x, y + r * 1.3);
+    ctx.lineTo(x - r * 1.3, y);
+    ctx.closePath();
+    ctx.lineWidth = r * 0.46;
+    ctx.stroke();
+  }
+  ctx.font = '540 ' + h * 0.23 + 'px Inter, sans-serif';
+  const width = Math.max(...lines.map((line) => ctx.measureText(line).width));
+  const size = h * 0.23 * Math.min(1, (w - 8) / width);
+  ctx.font = '540 ' + size + 'px Inter, sans-serif';
+  ctx.fillStyle = hover ? '#fff7e9' : color;
+  ctx.shadowColor = '#100e0c';
+  ctx.shadowBlur = 4;
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#110f0e';
+  for (const [i, line] of lines.entries()) {
+    const middle = h * 0.59 + (i - 0.5) * size * 1.21;
+    ctx.strokeText(line, x, middle);
+    ctx.fillText(line, x, middle);
+  }
+  ctx.shadowBlur = 0;
+  if (hover || active) ctx.fillRect(w * 0.2, h * 0.93, w * 0.6, 3);
+}
 function drawCanvas(mesh, w, h, label, { active, hover, title = false } = {}) {
   const map = mesh.material.map,
     c = map.image,
@@ -48,6 +88,11 @@ function drawCanvas(mesh, w, h, label, { active, hover, title = false } = {}) {
   } else ctx.clearRect(0, 0, w, h);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  if (studyRegions.includes(mesh.userData.command)) {
+    drawGuide(ctx, mesh.userData.command, label, w, h, hover, active);
+    map.needsUpdate = true;
+    return;
+  }
   if (!title) {
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(3, 3, w - 6, h - 6, Math.min(h * 0.38, 32));
@@ -115,6 +160,7 @@ export class Targets {
     m.position.set(x, y, 0);
     m.scale.set(width, height, 1);
     const args = [Math.round((108 * width) / height), 108, label, { active, title }];
+    m.userData.persistent = title;
     m.userData.draw = args;
     drawCanvas(m, ...args);
   }
@@ -145,6 +191,23 @@ export class Targets {
       -0.349,
     );
     row(commands(s), -0.435);
+    // Use the existing side gutters. The two fixed names are interactive
+    // in both eyes and remain bright when the other controls recede.
+    for (const [i, id] of studyRegions.entries()) {
+      const x = (i === 0 ? -1 : 1) * w * 0.38;
+      this.place(
+        id,
+        x,
+        h * 0.092,
+        w * 0.226,
+        Math.min(h * 0.145, w * 0.19),
+        i === 0 ? 'Right\nprecuneus' : 'Right cerebral\nwhite matter',
+        s.selection === id,
+        true,
+      );
+      const focus = i === 0 ? 'study' : 'network';
+      this.place(focus, x, -h * 0.157, w * 0.225, bh, focusModes[focus], focus === s.focusMode);
+    }
     this.place('zoom', -w * 0.38, -h * 0.06, w * 0.147, bh, 'Zoom');
     this.place('layers', w * 0.38, -h * 0.06, w * 0.147, bh, 'Layers');
     if (this.rig.split) {
@@ -155,14 +218,12 @@ export class Targets {
     const focus = stage.focus[0];
     const main = s.selection
       ? displayName(this.book.regions, s.selection, s.side)
-      : stage.label === 'BOLD'
-        ? 'Delayed BOLD'
-        : this.book.regions[focus].short;
-    let caption = ['precuneus', 'white'].includes(s.selection)
-      ? 'Reference anatomy only'
-      : s.mode === 'anatomy' && deep.has(s.selection)
-        ? 'See Interior'
-        : views[s.view] || 'Custom view';
+      : s.focusMode === 'study'
+        ? 'Analogical reasoning'
+        : stage.label === 'BOLD'
+          ? 'Delayed BOLD'
+          : this.book.regions[focus].short;
+    let caption = views[s.view] || 'Custom view';
     if (s.mode === 'networks')
       caption = s.signals
         ? 'Illustrative signals' + (s.playing ? '' : ' · paused')
@@ -170,6 +231,11 @@ export class Targets {
     if (s.mode === 'section') caption = sliceLabel(s) + ' · MRI section';
     if (s.mode === 'interior')
       caption = s.isolated ? 'Isolated structure' : 'Cortex ' + Math.round(s.opacity * 100) + '%';
+    if (s.mode === 'interior' || s.mode === 'anatomy') {
+      if (s.selection === 'precuneus') caption = 'Cortical guide';
+      else if (s.selection === 'white') caption = 'Structural guide';
+      else if (s.selection) caption = this.book.regions[s.selection].role;
+    }
     this.place(
       'label',
       0,
@@ -194,7 +260,8 @@ export class Targets {
     if (this.opacity === goal) return false;
     const step = dt * (full ? 5 : 1.15);
     this.opacity += Math.sign(goal - this.opacity) * Math.min(step, Math.abs(goal - this.opacity));
-    for (const [id, m] of this.controls) if (id !== 'label') m.material.opacity = this.opacity;
+    for (const m of this.controls.values())
+      if (!m.userData.persistent) m.material.opacity = this.opacity;
     return true;
   }
   hit(ray) {

@@ -15,6 +15,7 @@ export function cutMaterial() {
       image: { value: null },
       size: { value: new T.Vector2() },
       gray: { value: false },
+      contextGain: { value: 1 },
     },
     vertexShader: `varying vec2 xy;
       void main(){xy=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -24,6 +25,7 @@ export function cutMaterial() {
       uniform vec2 activity[7];
       uniform vec2 size;
       uniform bool gray;
+      uniform float contextGain;
       varying vec2 xy;
       vec4 cubic(vec2 uv){
         vec2 p=uv*size-.5;
@@ -56,8 +58,10 @@ export function cutMaterial() {
         float delta=length(grad);
         float noise=fract(52.982*fract(dot(floor(xy*size*7.),vec2(.06711,.00583))))-.5;
         color*=1.-.105*delta+.12*edge+.048*noise;
-        int region=int(texture2D(territoryMap,xy).r*255.+.5);
-        vec2 model=activity[region];
+        vec2 territory=texture2D(territoryMap,xy).rg;
+        int region=int(territory.r*255.+.5);
+        // A selected literature parcel keeps its original contrast.
+        vec2 model=activity[region]*mix(contextGain,1.,territory.g);
         color=mix(color,vec3(.98,.27,.32),clamp(model.y*.75,0.,.8));
         color=mix(color,vec3(1.,.72,.22),model.x*.78);
         gl_FragColor=vec4(color,1.);

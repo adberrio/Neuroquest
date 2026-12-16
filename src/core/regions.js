@@ -2,10 +2,15 @@ import { channels } from './reasoning.js';
 
 // DK parcels are spatial landmarks, never activation measurements. Only
 // these regions can be selected. The rest of the specimen provides context.
+export const studyRegions = ['precuneus', 'white'];
 export const groups = {
+  'Study ROIs · replication': studyRegions,
   'Analogy literature': channels,
-  'Replication · anatomical labels': ['precuneus', 'white'],
 };
+export const focusModes = { study: 'Study ROIs', network: 'Full Network' };
+export const guideColors = { precuneus: '#86e4cb', white: '#cfbaff' };
+// Display contrast only. The model, trace, and evidence never depend on focus.
+export const contextGain = (s) => (s.focusMode === 'study' ? 0.24 : 1);
 export const parcels = {
   visual: [11],
   temporal: [9, 15],

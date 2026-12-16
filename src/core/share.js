@@ -1,12 +1,14 @@
 import { modes, views, clamp, cutView } from './anatomy.js';
 import { planes } from './sectioning.js';
-import { lateral } from './regions.js';
+import { focusModes, lateral } from './regions.js';
 
 export function readLink({ regions, paths }, s) {
   const query = new URLSearchParams(location.search);
   const mode = query.get('mode') || location.hash.slice(1);
   const options = {};
   if (modes.includes(mode)) options.mode = mode;
+  const focus = query.get('focus');
+  if (Object.hasOwn(focusModes, focus)) options.focusMode = focus;
   const selection = query.get('selection');
   if (Object.hasOwn(regions, selection)) {
     options.selection = selection;
@@ -35,6 +37,7 @@ export function readLink({ regions, paths }, s) {
 }
 export function pageLink(file, s) {
   const target = new URL(file, location.href);
+  target.searchParams.set('focus', s.focusMode);
   for (const k of [
     'mode',
     'selection',

@@ -8,6 +8,7 @@ import {
   supported,
   lateral,
   territory,
+  contextGain,
   contains,
   surfaceRegion,
   deep,
@@ -17,6 +18,7 @@ import {
 import { Sections, clipPlane, clipped, planes } from './sectioning.js';
 import { Reasoning, cycle } from './reasoning.js';
 import { Networks, suggested } from './networks.js';
+import { StudyGuides } from './study.js';
 
 export const modes = ['anatomy', 'interior', 'section', 'networks'];
 export const views = {
@@ -51,6 +53,7 @@ export function cutView(plane, flip) {
 export function initialState(reduced = false) {
   return {
     mode: 'anatomy',
+    focusMode: 'study',
     view: 'home',
     medialSide: '',
     selection: '',
@@ -167,6 +170,7 @@ export class Anatomy {
     this.focusGoal = center.clone();
     this.lesson = new Reasoning();
     this.moment = this.lesson.frame(this.state, reduced);
+    this.guides = new StudyGuides(this.content);
     this.parts = [];
     this.loaded = new Set();
     this.pending = new Map();
@@ -236,6 +240,7 @@ export class Anatomy {
       this.parts = this.parts.filter((p) => !p.outer);
     }
     for (const p of batch) {
+      if (p.id === 'hemisphere' && p.side === 'R') this.guides.setCortex(p);
       this.parts.push(p);
       this.content.add(p.depth, p.mesh);
     }
@@ -352,6 +357,7 @@ export class Anatomy {
     for (const p of this.parts) {
       mark(p, s);
       const u = p.uniforms;
+      u.contextGain.value = contextGain(s);
       u.isolate.value = s.isolated ? 1 : 0;
       u.dim.value = s.selection && !p.selected && s.mode === 'interior' ? 0.82 : 0;
       clipPlane(s, u.cut.value);
@@ -363,6 +369,7 @@ export class Anatomy {
     }
     this.sections?.update(s);
     this.networks?.update(s);
+    this.guides.update(s);
     this.animateLesson();
     if (!animate || this.reduced) this.snap();
     this.dirty = true;
@@ -469,6 +476,8 @@ export class Anatomy {
     return draw;
   }
   pick(ray) {
+    const marker = this.guides.hit(ray);
+    if (marker) return marker;
     const hit = this.intersect(ray);
     return hit?.tract || (hit && supported(hit.id, hit.side)) ? hit : null;
   }
@@ -526,6 +535,7 @@ export class Anatomy {
     this.parts = [];
     this.sections?.dispose();
     this.networks?.dispose();
+    this.guides.dispose();
     this.root.removeFromParent();
   }
 }

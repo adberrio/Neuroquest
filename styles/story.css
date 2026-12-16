@@ -1141,3 +1141,126 @@
     letter-spacing: 0.05em;
   }
 }
+
+/* The study legend has its own strip above the camera frame. Its type
+   never follows the orientation, size, or fading of the projected labels. */
+#app {
+  --study-height: clamp(54px, 7.4dvh, 74px);
+}
+#study-band {
+  position: absolute;
+  top: calc(var(--bar) + var(--safeT));
+  height: var(--study-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  container-type: inline-size;
+  color: var(--bone);
+  background: linear-gradient(#11100ff5 36%, #11100fda 83%, transparent);
+  z-index: 2;
+}
+#app:not([data-mode]) #study-band {
+  visibility: hidden;
+}
+#source-line,
+#selection,
+#restore {
+  translate: 0 var(--study-height);
+}
+#study-band button {
+  min-height: 36px;
+  padding: 0 10px;
+}
+.focus-switch {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--edge);
+  background: #1e1b18;
+  border-radius: 32px;
+  padding: 2px;
+}
+#study-band [data-focus] {
+  border-radius: 32px;
+  min-height: 32px;
+  font-size: 12px;
+  color: #c2b8ac;
+}
+#study-band [data-focus][aria-pressed='true'] {
+  background: #473925;
+  color: #f0cd93;
+}
+#study-band [data-roi] {
+  text-align: left;
+  justify-content: flex-start;
+  font: 460 clamp(15px, 2cqw, 19px) / 1.2 var(--serif);
+  gap: 11px;
+}
+#study-band [data-roi]:is(:hover, :focus-visible, [aria-pressed='true']) {
+  color: var(--guide);
+}
+[data-roi] small {
+  display: block;
+  font: 450 11px/1.4 var(--sans);
+  color: var(--guide);
+}
+[data-roi] i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--guide);
+  border-radius: 50%;
+}
+[data-roi='white'] i {
+  background: none;
+  border: 2px solid var(--guide);
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+@media (max-width: 760px), (max-height: 610px) {
+  #app {
+    --study-height: 46px;
+  }
+}
+@media (max-height: 500px) {
+  #app {
+    --study-height: 39px;
+  }
+  [data-roi] small {
+    display: none;
+  }
+}
+@container (max-width: 639px) {
+  #study-band [data-roi] {
+    font: 500 12px/1.22 var(--sans);
+    gap: 7px;
+    padding: 0 4px;
+  }
+  [data-roi] small {
+    display: none;
+  }
+  #study-band [data-focus] {
+    font-size: 11.5px;
+    padding: 0 8px;
+    min-height: 30px;
+  }
+}
+@container (max-width: 499px) {
+  [data-roi] span span {
+    display: block;
+  }
+  [data-roi] i {
+    width: 8px;
+    height: 8px;
+  }
+}
+@container (max-width: 365px) {
+  #study-band [data-roi],
+  #study-band [data-focus] {
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  #study-band [data-focus] {
+    max-width: 61px;
+    line-height: 1.08;
+  }
+}

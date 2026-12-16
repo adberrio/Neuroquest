@@ -1,7 +1,7 @@
 import * as T from '../../vendor/three.module.js';
 import { $ } from '../core/ui.js';
 import { clamp } from '../core/anatomy.js';
-import { contains, sideName, supported } from '../core/regions.js';
+import { contains, sideName, supported, studyRegions } from '../core/regions.js';
 import { screenSides } from '../core/sectioning.js';
 
 // Project actual atlas vertices. Estimate occlusion on a small depth grid,
@@ -73,7 +73,8 @@ function points(camera, w, h, ids, selected) {
 
 function targets(s, stage) {
   if (s.mode === 'networks' || s.mode === 'section') return [];
-  if (s.selection) return [s.selection];
+  if (s.selection) return studyRegions.includes(s.selection) ? [] : [s.selection];
+  if (s.focusMode !== 'network') return [];
   if ((s.mode === 'interior' && s.opacity < 0.56) || s.medialSide) return [];
   return stage.focus;
 }

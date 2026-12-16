@@ -13,7 +13,7 @@
 </head>
 <body>
   <main id="vr">
-    <canvas id="space" tabindex="-1" aria-describedby="description" aria-label="NeuroQuest 3D brain. Aim at a region or control and hold your gaze. The participant selects all answers automatically."></canvas>
+    <canvas id="space" tabindex="-1" aria-describedby="description study-help" aria-label="NeuroQuest 3D brain. Aim at a region or control and hold your gaze. The participant selects all answers automatically."></canvas>
     <section id="setup">
       <header>
         <div class="brand"><img width="37" height="37" alt="" src="assets/mark.svg">NeuroQuest</div>
@@ -22,7 +22,7 @@
       <div class="welcome">
         <div class="eyebrow">Phone VR · Cardboard</div>
         <h1>Analogical reasoning</h1>
-        <p>Watch a virtual participant solve analogies. Gold neural signals and rose BOLD responses are simulations. Turn sideways, allow motion and place your phone in the viewer. Hold your gaze to use controls.</p>
+        <p>The mint circle marks the right precuneus. The diamond marks right cerebral white matter. Both are anatomical guides. Gold signals and rose BOLD are simulated. Turn sideways, allow motion and hold your gaze to select.</p>
         <div id="pauseTime">
           <label for="dwell">Gaze dwell</label>
           <input id="dwell" type="range" min="0.8" max="3" step="0.2" value="1.8">
@@ -49,6 +49,7 @@
       </div>
     </section>
     <p class="sr" id="description"></p>
+    <p class="sr" id="study-help">Study ROIs highlights the right precuneus and right cerebral white matter as anatomical guides. Use N to switch to Full Network and back. Signals and BOLD are simulations. The study regions have no simulated time courses.</p>
     <div id="spoken" class="sr" aria-live="polite"></div>
   </main>
   <section id="fallback" hidden role="alert">

@@ -12,7 +12,7 @@ arg = argparse.ArgumentParser()
 arg.add_argument("url", nargs="?", default="http://127.0.0.1:4111/")
 arg.add_argument("--axe", help="Optional local path to axe.min.js")
 arg.add_argument(
-    "--only", choices=["desktop", "mobile", "documentary", "intro", "failure", "vr", "motion"]
+    "--only", choices=["desktop", "mobile", "documentary", "intro", "failure", "vr", "motion", "focus"]
 )
 args = arg.parse_args()
 base = args.url.rstrip("/") + "/"
@@ -94,6 +94,76 @@ def value(p, id, value):
 def link_state(p, key, url="#vr-link"):
     q = parse_qs(urlparse(p.locator(url).get_attribute("href")).query)
     return q.get(key, [""])[0]
+
+
+def check_guides(p):
+    labels = p.locator("[data-roi]")
+    assert labels.count() == 2
+    for i, name in enumerate(["Right precuneus", "Right cerebral white matter"]):
+        el = labels.nth(i)
+        assert name in " ".join(el.inner_text().split()), el.inner_text()
+        assert el.evaluate("""b => {
+            const r=b.getBoundingClientRect();
+            return b.clientHeight>=24 && b.scrollWidth<=b.clientWidth+1
+                && b.clientHeight>=b.scrollHeight-1 && !b.closest('[inert]')
+                && getComputedStyle(b.parentElement).opacity==='1'
+                && b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }"""), (name, p.viewport_size)
+
+
+def focus():
+    p = setup(1121, 690)
+    p.goto(base + "index.html?time=5&playing=false&focus=unknown")
+    idle(p)
+    assert link_state(p, "focus") == "study"
+    p.mouse.move(752, 330)
+    p.mouse.down()
+    p.mouse.move(825, 355, steps=3)
+    check_guides(p)
+    p.mouse.up()
+    click(p, "#label-toggle")
+    for index in range(5):
+        p.locator("#chapters button").nth(index).click()
+        check_guides(p)
+    ok(True, "both study names stay legible on orbit and across five stages with network labels off")
+    click(p, "[data-roi=precuneus]")
+    idle(p)
+    check_guides(p)
+    assert link_state(p, "view") == "medial" and link_state(p, "side") == "R"
+    assert p.locator(".study[open]").is_visible()
+    click(p, "[data-roi=white]")
+    idle(p)
+    check_guides(p)
+    ok(
+        link_state(p, "mode") == "interior"
+        and link_state(p, "selection") == "white"
+        and link_state(p, "side") == "R"
+        and p.locator("#trace-location").inner_text() == "Network mean"
+        and "structural" in p.locator("#article").text_content().lower(),
+        "study names expose the medial and structural references without a synthetic peak trace",
+    )
+    click(p, "#read-close")
+    click(p, "#browse")
+    click(p, "[data-region=ifg]")
+    idle(p)
+    check_guides(p)
+    assert "Controlled retrieval" in p.locator("#article").text_content()
+    assert "frontal" in p.locator("#trace-location").inner_text().lower()
+    click(p, "[data-focus=network]")
+    assert p.locator("#reading").is_visible()
+    click(p, "#read-close")
+    mode(p, "section")
+    value(p, "position", -17)
+    before = {
+        k: link_state(p, k) for k in ["selection", "side", "time", "playing", "position", "view", "mode"]
+    }
+    click(p, "[data-focus=study]")
+    assert all(link_state(p, k) == v for k, v in before.items())
+    ok(
+        before["selection"] == "ifg" and before["position"] == "-17" and before["playing"] == "false",
+        "independent region, notes, cortical trace, time, cut and pose survive focus changes",
+    )
+    p.close()
 
 
 def documentary():
@@ -190,20 +260,23 @@ def documentary():
     p.keyboard.press(".")
     assert link_state(p, "playing") == "false"
     click(p, "#bold")
+    click(p, "[data-focus=network]")
     t = link_state(p, "time")
     click(p, "#vr-link")
     p.locator("#touch:enabled").wait_for()
     click(p, "#touch")
     p.wait_for_function("document.querySelector('#description').textContent.length>0")
     assert "bottle" in p.locator("#description").text_content()
+    assert link_state(p, "focus", "#back") == "network"
     click(p, ".exit")
     click(p, "#back")
     idle(p)
     ok(
         link_state(p, "time") == t
         and link_state(p, "playing") == "false"
-        and link_state(p, "bold") == "false",
-        "web and phone handoff preserves time, pause and layers",
+        and link_state(p, "bold") == "false"
+        and link_state(p, "focus") == "network",
+        "web and phone handoff preserves focus, time, pause and layers",
     )
     p.close()
 
@@ -213,6 +286,16 @@ def desktop():
     p.goto(base + "index.html?playing=false&time=4")
     idle(p)
     ok(p.locator("#opening").is_hidden(), "the scripted task is immediately accessible")
+    ok(
+        link_state(p, "focus") == "study"
+        and p.locator("[data-focus=study]").get_attribute("aria-pressed") == "true"
+        and p.locator("#labels button").count() == 0,
+        "Study ROIs is the default and suppresses automatic network labels",
+    )
+    check_guides(p)
+    axe(p, "study focus")
+    click(p, "[data-focus=network]")
+    ok(link_state(p, "focus") == "network", "Full Network is a separate focus, independent of Anatomy")
     p.locator("#labels button").first.wait_for()
     ok(p.locator("#labels button").count() >= 2, "projected atlas labels appear")
     axe(p, "anatomy")
@@ -361,6 +444,8 @@ def mobile():
     p = setup(390, 844, True)
     p.goto(base + "index.html?playing=false&time=5")
     idle(p)
+    check_guides(p)
+    p.locator("[data-focus=network]").tap()
     p.locator("#labels circle").first.wait_for()
     x, y = p.locator("#labels circle").first.evaluate("c=>[+c.getAttribute('cx'),+c.getAttribute('cy')]")
     p.touchscreen.tap(x, y)
@@ -394,8 +479,14 @@ def mobile():
     touch("touchStart", [(150, 210), (230, 210)])
     touch("touchMove", [(108, 210), (270, 210)])
     touch("touchEnd", [])
-    p.wait_for_timeout(400)
+    # Wait for the post-gesture label pass even under slow software WebGL.
+    p.wait_for_function("""() => {
+        const labels = document.querySelector('#labels');
+        return !labels.inert && !labels.querySelector('button');
+    }""")
     ok(p.locator("#labels button").count() == 0, "real touch orbit and pinch zoom")
+    check_guides(p)
+    p.locator("[data-focus=study]").tap()
     click(p, "#reset")
     axe(p, "phone anatomy")
     for width, height in [(320, 568), (320, 640), (393, 852), (844, 390), (768, 1024)]:
@@ -403,12 +494,13 @@ def mobile():
         for m in ["interior", "section", "networks", "anatomy"]:
             mode(p, m)
             outside = p.evaluate("""()=>[...document.querySelectorAll(
-                '.topbar button, .topbar a, .lower button, .lower select, .lower input, #transport button, #story button, #film, #trace'
+                '.topbar button, .topbar a, .lower button, .lower select, .lower input, #study-band button, #transport button, #story button, #film, #trace'
               )].filter(x=>x.offsetWidth).filter(x=>{
                 const r=x.getBoundingClientRect();
                 return r.x<-.01||r.right>innerWidth+.01||r.y<0||r.bottom>innerHeight+.01
               }).map(x=>x.id||x.innerText)""")
             assert not outside, (width, height, m, outside)
+            check_guides(p)
             assert p.locator("#trace").is_visible() and p.locator("#film").is_visible(), (
                 width,
                 height,
@@ -527,6 +619,11 @@ def vr():
     ok(p.locator(".eye:visible").count() == 2, "split screen and two reticles")
     p.wait_for_timeout(1100)
     assert not link_state(p, "selection", "#back")
+    assert link_state(p, "focus", "#back") == "study"
+    p.touchscreen.tap(793, 256)
+    assert link_state(p, "focus", "#back") == "network"
+    p.touchscreen.tap(51, 256)
+    ok(link_state(p, "focus", "#back") == "study", "stereo focus buttons work in both eyes")
     # A tap on the interior target in the right eye.
     p.touchscreen.tap(587, 298)
     p.wait_for_function("document.querySelector('#back').href.includes('playing=false')")
@@ -571,6 +668,17 @@ def vr():
     ok(
         link_state(p, "tract", "#back") == "ILF" and link_state(p, "playing", "#back") == "true",
         "VR pathway and play controls",
+    )
+    p.touchscreen.tap(77, 331)
+    p.touchscreen.tap(473, 159)
+    assert link_state(p, "selection", "#back") == "precuneus"
+    assert link_state(p, "view", "#back") == "medial"
+    p.touchscreen.tap(371, 159)
+    ok(
+        link_state(p, "selection", "#back") == "white"
+        and link_state(p, "mode", "#back") == "interior"
+        and "Structural guide" in p.locator("#spoken").inner_text(),
+        "both persistent VR names select their right-sided reference",
     )
     click(p, ".exit")
     p.locator("#setup").wait_for()
@@ -623,6 +731,13 @@ def motion():
     p.evaluate("orient(8,-87)")
     p.wait_for_function("document.querySelector('#back').href.includes('selection=ifg')", timeout=14000)
     ok(link_state(p, "side", "#back") == "L", "gaze selects the left inferior frontal gyrus")
+    for alpha, focus in [(-31, "network"), (31, "study")]:
+        p.evaluate(f"orient({alpha},-79)")
+        p.wait_for_function(
+            "v=>document.querySelector('#back').href.includes('focus='+v)", arg=focus, timeout=14000
+        )
+        assert link_state(p, "selection", "#back") == "ifg"
+    ok(True, "gaze switches focus without clearing an independent literature selection")
     p.keyboard.press("Escape")
     p.locator("#setup").wait_for()
     ok(p.locator("#session").is_hidden(), "VR exit returns to setup")
@@ -635,7 +750,7 @@ if __name__ == "__main__":
             executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"),
             args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--disable-dev-shm-usage"],
         )
-        for case in [documentary, desktop, mobile, intro, failure, vr, motion]:
+        for case in [documentary, desktop, mobile, intro, failure, vr, motion, focus]:
             if args.only and args.only != case.__name__:
                 continue
             case()

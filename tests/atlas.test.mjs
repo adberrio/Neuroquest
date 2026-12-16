@@ -510,3 +510,171 @@ test('Reduced motion uses static stage snapshots while the story advances and lo
   r.move('previous');
   assert.equal(r.time, 3 * duration + stages.at(-1).start);
 });
+
+test('The two static guides stay on right-sided template anatomy at both mesh resolutions', async () => {
+  const atlas = new Anatomy({ lite: true });
+  await atlas.load('sections');
+  const { guides, sections } = atlas;
+  assert.equal(atlas.state.focusMode, 'study');
+  assert.deepEqual(sections.pick(guides.white.position), { id: 'white', side: 'R' });
+  for (const level of ['surface', 'detail']) {
+    await atlas.load(level);
+    const { surface, depth } = guides.parcel;
+    const right = atlas.parts.find((part) => part.name === 'Cortex_R');
+    const { position, parcel } = surface.geometry.attributes;
+    assert.equal(position, right.geometry.attributes.position);
+    assert.equal(surface.geometry, depth.geometry);
+    assert.ok(surface.geometry.index.count > 100);
+    let foundAnchor = false;
+    for (let i = 0; i < parcel.count; i++) {
+      assert.equal(!!parcel.array[i], right.ids[i * 2] === 25);
+      if (parcel.array[i] && v().fromBufferAttribute(position, i).equals(guides.precuneus.position))
+        foundAnchor = true;
+    }
+    assert.ok(foundAnchor);
+    for (const m of [surface, guides.white, guides.precuneus]) {
+      assert.ok(m.visible);
+      for (const name of ['activity', 'travel', 'drive', 'elapsed'])
+        assert.ok(!(name in m.material.uniforms));
+    }
+  }
+  const centers = [guides.precuneus.position.clone(), guides.white.position.clone()];
+  for (let i = 0; i < stages.length; i++) {
+    atlas.navigate(i);
+    atlas.rotate(0.6, 0.3);
+    atlas.tick(0.016, 0.25);
+    for (const [idx, m] of [guides.precuneus, guides.white].entries()) {
+      assert.ok(m.visible && m.position.equals(centers[idx]));
+      assert.equal(m.material.uniforms.strength.value, 1);
+    }
+  }
+  atlas.dispose();
+  assert.equal(guides.white.parent, null);
+  assert.equal(guides.parcel.surface.parent, null);
+});
+
+test('Only rendering contrast changes when switching study focus', async () => {
+  const atlas = new Anatomy({ lite: true });
+  await Promise.all(['surface', 'networks', 'sections'].map((k) => atlas.load(k)));
+  atlas.select('ifg', 'L');
+  atlas.change({ time: 5.4, playing: false });
+  atlas.rotate(0.45, 0.1);
+  const snapshot = { ...atlas.state },
+    rotation = atlas.spin.quaternion.clone();
+  const cortex = atlas.parts.find((p) => p.name === 'Cortex_L');
+  const activity = atlas.moment.values.slice();
+  const gain = cortex.uniforms.contextGain.value;
+  assert.ok(gain > 0 && gain < 0.5);
+  const drive = atlas.networks.bundles.map((b) => b.uniforms.drive.value);
+  assert.ok(drive.some((value) => value > 0));
+  atlas.change({ focusMode: 'network' });
+  assert.equal(cortex.uniforms.contextGain.value, 1);
+  for (const [i, b] of atlas.networks.bundles.entries())
+    near(b.uniforms.drive.value * gain, drive[i]);
+  assert.deepEqual(atlas.state, { ...snapshot, focusMode: 'network' });
+  assert.deepEqual(atlas.moment.values, activity);
+  assert.ok(atlas.spin.quaternion.equals(rotation));
+  assert.ok(atlas.guides.precuneus.visible && atlas.guides.white.visible);
+  atlas.change({ focusMode: 'study', isolated: true });
+  assert.ok(!atlas.guides.precuneus.visible && !atlas.guides.white.visible);
+  atlas.mode('networks');
+  atlas.change({ bundleOnly: true });
+  assert.ok(!atlas.guides.parcel.surface.visible && !atlas.guides.white.visible);
+  atlas.mode('section');
+  assert.equal(atlas.sections.mesh.material.uniforms.contextGain.value, gain);
+  assert.ok(!atlas.guides.precuneus.visible && !atlas.guides.white.visible);
+  atlas.change({ position: 8, selection: '', side: '', mri: true });
+  const gray = atlas.sections.texture.image.data.slice();
+  atlas.change({ focusMode: 'network', selection: 'white' });
+  assert.deepEqual(atlas.sections.texture.image.data, gray);
+  assert.equal(atlas.sections.mesh.material.uniforms.contextGain.value, 1);
+  atlas.change({ mri: false });
+  const image = atlas.sections.regions.image.data;
+  let whiteCount = 0;
+  for (let i = 0; i < image.length; i += 2) {
+    if (!image[i + 1]) continue;
+    assert.equal(image[i], 0, 'Selected white voxels have no simulation input');
+    whiteCount++;
+  }
+  assert.ok(whiteCount > 100);
+  atlas.dispose();
+});
+
+test('The study markers are pickable in the correct eye after rotation and zoom', async () => {
+  const atlas = new Anatomy({ lite: true, reduced: true });
+  await atlas.load('surface');
+  const rig = new ViewerRig({ scene: new T.Scene(), size() {}, w: 844, h: 390 }, atlas);
+  rig.size(true, true);
+  for (const angle of [0, 0.7, -1.6]) {
+    atlas.rotate(angle, angle * 0.2);
+    rig.magnification = 1.32;
+    rig.fit();
+    rig.matrices();
+    for (const [i, eye] of [rig.pair.cameraL, rig.pair.cameraR].entries()) {
+      for (const id of ['white', 'precuneus']) {
+        const m = atlas.guides[id];
+        m.onBeforeRender({ getViewport: (viewport) => viewport.set(422 * i, 0, 422, 390) });
+        const p = m.getWorldPosition(v()).project(eye);
+        const ray = rig.rayAt(422 * i + 211 * (1 + p.x), 195 * (1 - p.y));
+        assert.deepEqual(atlas.pick(ray), { id, side: 'R', guide: true });
+      }
+    }
+  }
+  atlas.dispose();
+});
+
+test('The right cortical overlay is inspectable through the surface in study focus', async () => {
+  const atlas = new Anatomy({ lite: true, reduced: true });
+  await atlas.load('surface');
+  const camera = new T.PerspectiveCamera(27, 1, 1, 1450);
+  camera.position.z = 455;
+  camera.updateMatrixWorld();
+  atlas.root.updateMatrixWorld(true);
+  const p = atlas.guides.precuneus.getWorldPosition(v()).project(camera);
+  const ray = new T.Raycaster();
+  // No marker screen extents are set here, so this exercises only the mask.
+  ray.setFromCamera(new T.Vector2(p.x + 0.004, p.y + 0.004), camera);
+  assert.ok(atlas.guides.containsCortex(ray));
+  assert.deepEqual(atlas.guides.hit(ray), { id: 'precuneus', side: 'R', guide: true });
+  atlas.change({ focusMode: 'network' });
+  assert.equal(atlas.guides.hit(ray), null);
+  for (const id of channels) assert.ok(regions[id].role.length > 6);
+  atlas.dispose();
+});
+
+test('Both focus modes trace only right white matter and label only the right precuneus on a cut', async () => {
+  const atlas = new Anatomy({ lite: true, reduced: true });
+  await atlas.load('sections');
+  const section = atlas.sections;
+  for (const focusMode of ['study', 'network']) {
+    atlas.change({ mode: 'section', plane: 'axial', position: 20, focusMode });
+    const { origin, stride, size } = section;
+    const data = section.texture.image.data;
+    const seen = new Set();
+    for (let z = 0; z < size[2]; z++) {
+      for (let x = 0; x < size[0]; x++) {
+        const offset = 1 + z * stride[2] + (20 - origin[1]) * stride[1] + x * stride[0];
+        const code = section.data[offset];
+        if (![2, 41, 125, 175].includes(code)) continue;
+        const at = 4 * (z * size[0] + x);
+        const [r, g, b] = data.subarray(at, at + 3);
+        const edge = [stride[0], -stride[0], stride[2], -stride[2]].some(
+          (d) => section.data[offset + d] !== code,
+        );
+        if (code === 41 || code === 2) {
+          assert.equal(
+            b > r && b > g,
+            code === 41 && edge,
+            'violet restricted to right white boundary',
+          );
+        } else {
+          assert.equal(g > r && g > b, code === 175, 'mint restricted to the right precuneus');
+        }
+        assert.equal(section.regions.image.data[at / 2], 0);
+        seen.add(code);
+      }
+    }
+    assert.deepEqual(seen, new Set([2, 41, 125, 175]));
+  }
+  atlas.dispose();
+});

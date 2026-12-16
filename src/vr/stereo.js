@@ -81,7 +81,13 @@ export class ViewerRig {
   }
   matrices() {
     this.camera.updateMatrixWorld(true);
-    if (this.split) this.pair.update(this.camera);
+    if (this.split) {
+      this.pair.update(this.camera);
+      // StereoCamera updates the forward transforms. Guide projection also
+      // needs the inverse for each eye before the first draw after a turn.
+      for (const eye of [this.pair.cameraL, this.pair.cameraR])
+        eye.matrixWorldInverse.copy(eye.matrixWorld).invert();
+    }
     this.display.scene.updateMatrixWorld(true);
   }
   rayAt(x, y) {

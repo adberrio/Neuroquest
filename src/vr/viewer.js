@@ -1,7 +1,7 @@
 import { Anatomy, views, modes, rad, clamp } from '../core/anatomy.js';
 import { Display } from '../core/renderer.js';
 import { planes } from '../core/sectioning.js';
-import { lateral, displayName } from '../core/regions.js';
+import { lateral, displayName, focusModes, studyRegions } from '../core/regions.js';
 import { channels } from '../core/reasoning.js';
 import { Screening } from './screen.js';
 import { readJSON } from '../core/assets.js';
@@ -115,7 +115,10 @@ async function main() {
     if (!ready) return;
     if (type === 'state' || type === 'assets') {
       targets.update(s);
-      session.setAttribute('aria-label', 'Phone VR, ' + s.mode + ' mode');
+      session.setAttribute(
+        'aria-label',
+        'Phone VR, ' + s.mode + ' mode, ' + focusModes[s.focusMode],
+      );
       rig.fit();
       dirty();
       $('back').href = pageLink('index.html', s);
@@ -234,11 +237,32 @@ async function main() {
     atlas.resetFocus();
     rig.magnification = 1;
   }
+  function describeRegion(id, side) {
+    const region = regions[id];
+    const name = displayName(regions, id, side);
+    if (region.role && (s.mode === 'section' || s.mode === 'networks'))
+      note(name + ' · ' + region.role);
+    $('spoken').textContent = name + '. ' + region.function;
+  }
   function activate(obj) {
     if (!obj) return;
     const id = obj.command;
     if (id === 'exit') return exit();
     if (id === 'center') return recenter('Centered');
+    if (Object.hasOwn(focusModes, id)) {
+      atlas.change({ focusMode: id });
+      $('spoken').textContent = focusModes[id];
+      return;
+    }
+    if (studyRegions.includes(id) || obj.guide) {
+      const region = id || obj.id;
+      resetSize();
+      atlas.select(region, 'R', { locate: true });
+      $('spoken').textContent =
+        displayName(regions, region, 'R') +
+        (region === 'white' ? '. Structural guide.' : '. Cortical guide.');
+      return;
+    }
     if (obj.tract) {
       atlas.change({ tract: obj.tract });
       note(paths[obj.tract].name);
@@ -247,7 +271,7 @@ async function main() {
     if (obj.id) {
       if (s.isolated) return;
       atlas.select(obj.id, obj.side);
-      $('spoken').textContent = displayName(regions, obj.id, obj.side);
+      describeRegion(obj.id, obj.side);
     } else if (modes.includes(id)) {
       resetSize();
       if (id === s.mode) {
@@ -296,6 +320,7 @@ async function main() {
         view: side === 'R' ? 'right' : 'left',
         ...(s.mode === 'interior' ? { opacity: Math.max(0.3, s.opacity) } : {}),
       });
+      describeRegion(next, side);
     } else if (id === 'zoom') {
       rig.magnification = cycle([1, 1.32, 1.72, 0.8], rig.magnification);
       rig.fit();
@@ -412,6 +437,7 @@ async function main() {
     if (k === 'escape') exit();
     else if (k === 'r') recenter('Centered');
     else if (k === 'f') toggleFull();
+    else if (k === 'n') activate({ command: s.focusMode === 'study' ? 'network' : 'study' });
     else if (['1', '2', '3', '4'].includes(k)) activate({ command: modes[+k - 1] });
     else if (k === 'enter' && !e.target.closest('button')) activate(pick());
     else if (k.startsWith('arrow')) {

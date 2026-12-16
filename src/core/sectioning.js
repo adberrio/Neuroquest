@@ -1,7 +1,7 @@
 import { cutMaterial } from './tissue.js';
 import * as T from '../../vendor/three.module.js';
 import { readJSON, unpack } from './assets.js';
-import { voxel, contains, color, territory } from './regions.js';
+import { voxel, contains, color, territory, contextGain } from './regions.js';
 
 export const planes = {
   sagittal: {
@@ -106,7 +106,8 @@ export class Sections {
   update(s) {
     this.mesh.visible = s.mode === 'section';
     if (!this.mesh.visible) return;
-    const id = [s.plane, s.position, s.selection, s.side, s.mri].join('/');
+    this.mesh.material.uniforms.contextGain.value = contextGain(s);
+    const id = [s.plane, s.position, s.selection, s.side, s.mri, s.focusMode].join('/');
     if (id === this.id) return;
     this.id = id;
     const { axis, u, v } = planes[s.plane],
@@ -126,7 +127,12 @@ export class Sections {
     if (this.texture?.image.width !== width || this.texture?.image.height !== height) {
       this.texture?.dispose();
       this.regions?.dispose();
-      this.regions = new T.DataTexture(new Uint8Array(width * height), width, height, T.RedFormat);
+      this.regions = new T.DataTexture(
+        new Uint8Array(width * height * 2),
+        width,
+        height,
+        T.RGFormat,
+      );
       this.mesh.material.uniforms.territoryMap.value = this.regions;
       const tex = new T.DataTexture(new Uint8Array(width * height * 4), width, height);
       tex.colorSpace = T.NoColorSpace;
@@ -136,6 +142,8 @@ export class Sections {
     }
     this.mesh.material.uniforms.gray.value = s.mri;
     const dst = this.texture.image.data;
+    const selected = new Uint8Array(256);
+    const study = s.focusMode === 'study';
     const lut = palette.map((rgb, code) => {
       const hit = voxel(code);
       const chosen =
@@ -143,8 +151,12 @@ export class Sections {
         s.selection &&
         (!s.side || s.side === hit.side) &&
         (hit.id === s.selection || (hit.d != null && contains(s.selection, hit.d)));
+      if (chosen) selected[code] = 255;
+      if (code === 175) return study || chosen ? [93, 201, 174] : [122, 180, 162];
+      if (code === 41 && chosen) return [203, 186, 231];
       return chosen ? [255, 237, 180] : rgb;
     });
+    const whiteEdge = study || selected[41] ? [170, 145, 224] : [192, 168, 215];
     const first = (s.position - origin[axis]) * this.stride[axis];
     for (let j = 0, k = 0; j < height; j++) {
       for (
@@ -154,12 +166,21 @@ export class Sections {
       ) {
         const intensity = this.data[offset],
           code = this.data[offset + 1];
-        const rgb = lut[code];
-        this.regions.image.data[k / 4] = channels[code];
-        // The chromatic key designates tissue classes. Luminance is
-        // modulated by the matching T1, never an invented histology image.
         const du = this.stride[u],
           dv = this.stride[v];
+        // Trace the right white-matter boundary. Do not fill the tissue
+        // with a response, or project an out-of-plane guide onto the slice.
+        const boundary =
+          code === 41 &&
+          (this.data[offset + 1 - du] !== 41 ||
+            this.data[offset + 1 + du] !== 41 ||
+            this.data[offset + 1 - dv] !== 41 ||
+            this.data[offset + 1 + dv] !== 41);
+        const rgb = boundary ? whiteEdge : lut[code];
+        this.regions.image.data[k / 2] = channels[code];
+        this.regions.image.data[k / 2 + 1] = selected[code];
+        // The chromatic key designates tissue classes. Luminance is
+        // modulated by the matching T1, never an invented histology image.
         const avg =
           (this.data[offset - 2 * du] +
             this.data[offset + 2 * du] +

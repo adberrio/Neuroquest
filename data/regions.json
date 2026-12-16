@@ -1,6 +1,7 @@
 {
   "visual": {
     "name": "Lateral occipital cortex",
+    "role": "Recognizing shapes",
     "short": "Visual cortex",
     "location": "Near the back of each hemisphere, where the participant’s pictures are processed.",
     "landmarks": "Follow the outer surface behind the temporal and parietal lobes.",
@@ -16,6 +17,7 @@
   },
   "temporal": {
     "name": "Lateral temporal cortex",
+    "role": "Recalling associations",
     "short": "Temporal cortex",
     "location": "Along the middle and lower lateral surface of both temporal lobes.",
     "landmarks": "Look below the superior temporal sulcus and above the ventral surface.",
@@ -32,6 +34,7 @@
   },
   "ifg": {
     "name": "Inferior frontal gyrus",
+    "role": "Retrieving relevant meaning",
     "short": "Inferior frontal gyrus",
     "location": "On the lower lateral surface of the left frontal lobe.",
     "landmarks": "Find the folds immediately above the lateral fissure and in front of the precentral gyrus.",
@@ -48,6 +51,7 @@
   },
   "ipl": {
     "name": "Inferior parietal lobule",
+    "role": "Attending to relations",
     "short": "Inferior parietal",
     "location": "Posterior to the sensory strip, above the back of the temporal lobe.",
     "landmarks": "Find the lower parietal surface around the posterior end of the lateral fissure.",
@@ -64,6 +68,7 @@
   },
   "rlpfc": {
     "name": "Rostrolateral prefrontal cortex",
+    "role": "Comparing relations",
     "short": "Rostrolateral PFC",
     "location": "Near the front of the left frontal lobe.",
     "landmarks": "Look for the frontal pole, forward of the middle frontal gyrus.",
@@ -81,6 +86,7 @@
   },
   "dlpfc": {
     "name": "Dorsolateral prefrontal cortex",
+    "role": "Choosing a response",
     "short": "Dorsolateral PFC",
     "location": "On the outer right frontal surface, above the inferior frontal gyrus.",
     "landmarks": "Follow the middle frontal gyrus toward the frontal pole.",
@@ -114,7 +120,7 @@
     "short": "Cerebral white matter",
     "location": "The other replication peak had a right cerebral white-matter label.",
     "landmarks": "Interior reveals the white-matter reference beneath the right cortical surface.",
-    "atlas": "FreeSurfer white surface for context. The reported label comes from Neuromorphometrics.",
+    "atlas": "The hollow diamond marks a representative location inside right cerebral white matter in the FreeSurfer template. The violet surface shows the structural boundary with the cortex. Neuromorphometrics supplied the study label.",
     "function": "",
     "reasoning": "One voxel survived correction at this peak. Its label alone cannot identify a pathway, the direction of transmission or a specific reasoning process.",
     "connections": "",

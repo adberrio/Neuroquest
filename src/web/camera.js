@@ -60,7 +60,12 @@ export class Camera {
     if (portrait && !drawer) b = Math.min(b, film.top);
     if (drawer && !portrait && (w <= 1120 || landscape)) l = 0;
     const extra = !drawer && s.mode !== 'anatomy' && portrait ? 22 : 0;
-    const t = top + extra;
+    // Keep the study names in screen space, outside the fitted specimen.
+    // The two in-scene symbols turn with the anatomy, including while dragging.
+    const band = $('study-band');
+    band.style.left = l + 'px';
+    band.style.width = r - l + 'px';
+    const t = top + band.offsetHeight + extra;
     this.frame = { l, r, t, b };
     const fw = r - l,
       fh = b - t;
@@ -81,7 +86,14 @@ export class Camera {
         : s.mode === 'section' && !drawer
           ? 0.81
           : 0.91;
-    const yFactor = landscape ? 0.9 : fh < 315 ? 0.84 : 0.9;
+    const yFactor =
+      s.mode === 'anatomy' && !drawer && !s.selection
+        ? 0.94
+        : landscape
+          ? 0.9
+          : fh < 315
+            ? 0.84
+            : 0.9;
     this.base = Math.max(0.03, Math.min((fw * xFactor) / size.x, (fh * yFactor) / size.y));
     this.centerX = l + fw / 2;
     this.centerY = t + fh / 2;

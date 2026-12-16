@@ -1,7 +1,7 @@
 import { pageLink } from '../core/share.js';
 import { $, icon, icons, pressed, expanded, rangeStyle, fullScreen } from '../core/ui.js';
 import { views, modes, clamp, rad, cutView } from '../core/anatomy.js';
-import { displayName, deep } from '../core/regions.js';
+import { displayName, deep, studyRegions, guideColors, focusModes } from '../core/regions.js';
 import { planes, sliceLabel } from '../core/sectioning.js';
 import { list, regionNotes, pathwayNotes } from './notes.js';
 
@@ -129,7 +129,7 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
     if (keyboard) text.focus({ preventScroll: true });
   }
   function choose(id, hemi = '', locate = false, study = false, keyboard = false) {
-    studyOpen = study || ['precuneus', 'white'].includes(id);
+    studyOpen = study || studyRegions.includes(id);
     camera.reset(false);
     if (locate && (s.mode === 'section' || s.mode === 'networks')) {
       if (study) atlas.mode('anatomy');
@@ -189,6 +189,8 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
   }
   function refresh() {
     app.dataset.mode = s.mode;
+    each('[data-focus]', (b) => pressed(b, b.dataset.focus === s.focusMode));
+    each('[data-roi]', (b) => pressed(b, b.dataset.roi === s.selection));
     each('button[data-mode]', (b) => pressed(b, b.dataset.mode === s.mode));
     each('[data-view]', (b) => pressed(b, b.dataset.view === s.view));
     $('view-title').textContent = views[s.view] || 'Custom view';
@@ -196,7 +198,8 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
     $('context').hidden = s.mode === 'anatomy';
     for (const id of modes.slice(1)) $(id).hidden = s.mode !== id;
     $('restore').hidden = s.mode === 'anatomy' && !s.medialSide && !s.selection && !s.isolated;
-    $('selection').hidden = !s.selection || app.hasAttribute('data-drawer');
+    $('selection').hidden =
+      !s.selection || studyRegions.includes(s.selection) || app.hasAttribute('data-drawer');
     if (s.selection)
       $('selection').innerHTML =
         icon('info', 16) + '<span>' + displayName(book.regions, s.selection, s.side) + '</span>';
@@ -281,6 +284,17 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
     ...Object.entries(book.paths).map(([id, p]) => new Option(p.name, id)),
   );
   each('button[data-mode]', (b) => (b.onclick = () => mode(b.dataset.mode)));
+  each('[data-focus]', (b) => {
+    b.onclick = () => {
+      atlas.change({ focusMode: b.dataset.focus });
+      status(focusModes[s.focusMode]);
+    };
+  });
+  each('[data-roi]', (b) => {
+    const id = b.dataset.roi;
+    b.style.setProperty('--guide', guideColors[id]);
+    b.onclick = (e) => choose(id, 'R', true, false, e.detail === 0);
+  });
   each(
     '[data-view]',
     (b) =>
@@ -314,7 +328,7 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
         item.dataset.region,
         '',
         true,
-        ['precuneus', 'white'].includes(item.dataset.region),
+        studyRegions.includes(item.dataset.region),
         e.detail === 0,
       );
   };
@@ -493,7 +507,7 @@ export function controls({ atlas, camera, book, replay, layout, relabel }) {
     clear,
     click(hit) {
       if (hit?.tract) choosePath(hit.tract, true);
-      else if (hit?.id) choose(hit.id, hit.side);
+      else if (hit?.id) choose(hit.id, hit.side, !!hit.guide);
       else if (app.hasAttribute('data-drawer')) drawer('');
       else clear();
     },

@@ -1,4 +1,5 @@
 import * as T from '../../vendor/three.module.js';
+import { studyRegions } from '../core/regions.js';
 import { Film, describe, plot, traceColors } from '../core/film.js';
 import { pictureName, trials, channels } from '../core/reasoning.js';
 
@@ -114,10 +115,11 @@ export class Screening {
       ? this.book.regions[s.selection].short
       : 'Network mean';
     font(this.portrait ? 30 : 26);
+    const source = studyRegions.includes(s.selection) ? 'Simulated mean' : 'Simulation';
     if (s.signals && s.bold) {
       ctx.textAlign = 'right';
       ctx.fillStyle = '#cfc2af';
-      ctx.fillText('Simulation', x - 32, y + height * 0.871);
+      ctx.fillText(source, x - 32, y + height * 0.871, textW * 0.42);
       ctx.textAlign = 'left';
       ctx.fillStyle = traceColors[0];
       ctx.fillText('Neural', x - 7, y + height * 0.871);
@@ -125,7 +127,7 @@ export class Screening {
       ctx.fillText('BOLD', x + ctx.measureText('Neural').width + 15, y + height * 0.871);
     } else
       words(
-        'Simulation   ·   ' + simulation,
+        source + '   ·   ' + simulation,
         0.872,
         s.signals ? traceColors[0] : s.bold ? traceColors[1] : '#cfc2af',
       );
