@@ -1,4 +1,14 @@
-# NeuroQuest · The Architecture of Thought
+# NeuroQuest 3.0 · The Power of Analogy
+
+[Six scenes and phone screenshots](docs/cinematic-gallery.md) · [Playback and science](docs/cinematic.md) · [Cinematic credits](LICENSES/cinematic.md)
+
+This branch adds a guided two-minute VR documentary for the fMRI poster. Serve the repository over HTTPS and open [cinematic.html](cinematic.html) for phone VR or the single-view desktop preview. All playback assets are local. The visitor watches a fictional participant solve analogies, examines two whole-brain findings and enters illustrative cortical and white-matter environments.
+
+![The Power of Analogy start screen](docs/cinematic/start.jpg)
+
+The original desktop and phone applications remain available below. The cinematic branch is separate from the GitHub Pages deployment.
+
+## NeuroQuest 2.0 · The Architecture of Thought
 
 Watch a virtual participant reason through a picture analogy while you explore a three-dimensional brain. She considers alternatives and presses a response key. The right precuneus and right cerebral white matter stay labeled as the participant works through the task.
 

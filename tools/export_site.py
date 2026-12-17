@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = (".nojekyll", "index.html", "cardboard.html", "credits.html", "BRAIN_MODEL_LICENSE.md")
+FILES = (".nojekyll", "index.html", "cardboard.html", "cinematic.html", "credits.html", "BRAIN_MODEL_LICENSE.md")
 FOLDERS = ("styles", "src", "data", "assets", "vendor", "LICENSES")
 
 
